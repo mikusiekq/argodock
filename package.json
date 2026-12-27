@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Pasek menu i Dock w stylu macOS Tahoe dla Windows",
   "author": "ArgoDock",
+  "license": "MIT",
   "private": true,
   "main": "out/main/index.js",
   "scripts": {
