@@ -1,0 +1,75 @@
+.dock-pill { position: fixed; left: 0; top: 0; box-shadow: 0 12px 36px rgb(0 0 0 / 0.24), 0 1px 5px rgb(0 0 0 / 0.12); }
+
+.dock-item { position: fixed; left: 0; top: 0; transform-origin: 0 0; outline-offset: 4px; border-radius: 24%; }
+.dock-item.dragging { z-index: 2; }
+.icon { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.22)); }
+.dock-item:active .icon { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.22)) brightness(0.72); }
+.dock-item.dragging .icon { filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35)); }
+
+.dot {
+  position: absolute; left: 50%; bottom: calc(var(--drop) * var(--unscale, 1) * -1);
+  width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: rgb(0 0 0 / 0.72); scale: var(--unscale, 1);
+}
+[data-theme='dark'] .dot { background: rgb(255 255 255 / 0.88); }
+
+.dock-separator {
+  position: fixed; left: -0.5px; top: 0; width: 1px; pointer-events: none;
+  background: rgb(0 0 0 / 0.22); box-shadow: 1px 0 0 rgb(255 255 255 / 0.2);
+}
+[data-theme='dark'] .dock-separator { background: rgb(255 255 255 / 0.26); box-shadow: none; }
+
+.bounce { animation: bounce 0.7s infinite; }
+@keyframes bounce {
+  0%, 100% { translate: 0 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  45% { translate: 0 -46%; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  90% { translate: 0 0; }
+}
+
+.dock-label {
+  position: fixed; left: 0; top: 0; padding: 4px 13px; max-width: 320px; font-weight: 520;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+}
+.remove-hint {
+  position: fixed; left: 0; top: 0; padding: 4px 13px; border-radius: 14px; z-index: 3;
+  background: rgb(20 20 22 / 0.82); color: #fff; font-weight: 520; pointer-events: none;
+}
+
+/* panel aplikacji */
+
+.launcher {
+  position: fixed; inset: 0 0 90px; margin: auto; width: min(820px, calc(100vw - 32px)); height: min(640px, calc(100vh - 130px));
+  display: flex; flex-direction: column; box-shadow: var(--shadow); animation: appear 0.24s var(--spring);
+}
+.launcher form { display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 22px 0 26px; flex: none; }
+.launcher form > svg { opacity: 0.6; }
+.launcher form input { flex: 1; min-width: 0; font-size: 24px; letter-spacing: -0.018em; user-select: text; cursor: text; outline: 0; }
+.launcher form input::placeholder { color: var(--text-soft); }
+.launcher-categories { display: flex; gap: 6px; padding: 0 22px 12px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.launcher-categories button { padding: 6px 11px; border-radius: 99px; background: var(--fill); font-size: 12.5px; font-weight: 520; white-space: nowrap; }
+.launcher-categories button:hover { background: var(--fill-strong); }
+.launcher-categories button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.launcher-scroll {
+  position: relative; flex: 1; padding: 6px 20px 24px; overflow-y: auto; scrollbar-width: none;
+  mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 30px), transparent);
+}
+.launcher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 4px 0; }
+.launcher-grid.suggested { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.entry { display: flex; flex-direction: column; align-items: center; height: 124px; padding: 8px 6px; border-radius: 18px; }
+.entry .icon-art { width: 68px; height: 68px; flex: none; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.22)); }
+.entry:active .icon-art { filter: brightness(0.75); }
+.entry span { margin-top: 5px; font-size: 12px; line-height: 1.25; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.as-list .launcher-grid { grid-template-columns: 1fr; gap: 0; }
+.as-list .entry { flex-direction: row; height: 42px; padding: 0 10px; gap: 12px; border-radius: 12px; }
+.as-list .entry:hover { background: var(--accent); color: #fff; }
+.as-list .entry .icon-art { width: 30px; height: 30px; }
+.as-list .entry span { margin: 0; font-size: 13px; text-align: left; }
+.launcher-empty { position: absolute; inset: 30% 0 auto; display: grid; justify-items: center; gap: 12px; color: var(--text-soft); }
+.launcher-ghost { position: fixed; left: 0; top: 0; z-index: 5; width: 64px; height: 64px; pointer-events: none; filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35)); }
+.launcher-menu { z-index: 6; background: rgb(40 40 44 / 0.96); }
+[data-theme='light'] .launcher-menu { background: rgb(248 248 250 / 0.97); }
+.launcher.closing { opacity: 0; scale: 0.94; transition: opacity 0.16s ease-in, scale 0.16s ease-in; }
+
+/* okno wpadające do Docka */
+.genie { position: fixed; inset: 0; width: 100vw; height: 100vh; display: none; pointer-events: none; }

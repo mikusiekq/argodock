@@ -1,0 +1,24 @@
+@import '../settings/settings.css';
+
+.setup { flex-direction: column; align-items: center; justify-content: center; gap: 0; }
+.setup .grip { position: absolute; inset: 0 0 auto; height: 84px; -webkit-app-region: drag; }
+.setup .wordmark { padding: 0; font-size: 50px; letter-spacing: -0.045em; }
+.stage { display: flex; flex-direction: column; align-items: center; width: 440px; min-height: 232px; animation: page 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.lead { margin: 16px 0 26px; font-size: 15px; color: rgb(232 222 255 / 0.8); text-align: center; }
+.setup .card { width: 100%; }
+.setup .row { gap: 14px; }
+.setup .path { max-width: 306px; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.error { margin-top: 14px; color: #ffb3c4; text-align: center; text-wrap: pretty; }
+.primary {
+  margin-top: 22px; padding: 12px 30px; border-radius: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), 0 10px 30px rgb(60 10 180 / 0.45); transition: background 0.18s, scale 0.18s var(--spring);
+}
+.primary:hover { background: #8a5af8; }
+.primary:active { scale: 0.97; }
+.progress { width: 100%; height: 8px; margin-top: 18px; border-radius: 4px; overflow: hidden; background: rgb(206 182 255 / 0.16); }
+.progress i { display: block; height: 100%; border-radius: 4px; background: #a783ff; transform-origin: 0 50%; transition: transform 0.12s linear; }
+.percent { margin-top: 12px; font-variant-numeric: tabular-nums; color: var(--text-soft); }
+.version { position: absolute; left: 24px; bottom: 18px; font-size: 12px; color: var(--text-soft); }
+
+.splash { border-radius: 0; animation: none; }
+.splash::after { border-radius: 0; }

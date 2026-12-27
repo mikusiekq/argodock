@@ -1,0 +1,30 @@
+/* Szkło menu ma leżeć nad ikonami, a treść menu nad szkłem. */
+.glass-canvas { z-index: 3; }
+.menu { z-index: 4; }
+
+.desk-item {
+  position: fixed; left: 0; top: 0; display: flex; flex-direction: column; align-items: center;
+  transition: translate 0.32s var(--spring);
+}
+.desk-item.moving { transition: none; z-index: 2; opacity: 0.85; }
+.desk-icon {
+  display: grid; place-items: center; width: 70px; height: 70px; padding: 3px; border-radius: 12px;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.28));
+}
+.selected .desk-icon { background: rgb(120 120 128 / 0.42); outline: 1.5px solid rgb(255 255 255 / 0.4); filter: none; }
+
+.desk-name { max-width: 100%; margin-top: 3px; text-align: center; font-size: 12px; line-height: 16px; font-weight: 560; color: #fff; }
+.desk-name > span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  padding: 0 6px; border-radius: 6px; text-shadow: 0 1px 3px rgb(0 0 0 / 0.75), 0 0 1px rgb(0 0 0 / 0.6);
+}
+.selected .desk-name > span { background: var(--accent); text-shadow: none; }
+
+.desk-photo { max-width: 62px; max-height: 62px; border: 2.5px solid #fff; border-radius: 5px; }
+.desk-page {
+  position: relative; display: grid; place-items: center; width: 48px; height: 62px; border-radius: 6px; color: rgb(0 0 0 / 0.5);
+  background: linear-gradient(#fff, #eef0f3); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+.desk-page::after { content: ''; position: absolute; top: 0; right: 0; width: 14px; height: 14px; border-bottom-left-radius: 4px; background: #cfd4db; }
+.desk-page img { width: 26px; height: 26px; object-fit: contain; margin-bottom: 8px; }
+.desk-page b { position: absolute; bottom: 5px; font-size: 9.5px; line-height: 1; font-weight: 640; }
