@@ -11,6 +11,7 @@ import * as genie from './genie'
 import * as notes from './notifications'
 import { openSettings, sendToSettings } from './settingsWindow'
 import * as bars from './titlebars'
+import { checkUpdate, installUpdate, startUpdater, updateState } from './updater'
 import * as panels from './windows'
 import * as win32 from './win32'
 
@@ -39,7 +40,9 @@ function state(): AppState {
     battery,
     dark: nativeTheme.shouldUseDarkColors,
     firstRun: config.firstRun,
-    suggested: suggestions()
+    suggested: suggestions(),
+    version: app.getVersion(),
+    update: updateState()
   }
 }
 
@@ -58,7 +61,24 @@ function pollNotes(): void {
   if (!doNotDisturb) for (const item of fresh.slice(-3)) panels.sendBanner(item)
 }
 
+const UPDATE_NOTE = -1
+const OWN_ICON = 'argodock'
+
+function announceUpdate(version: string): void {
+  const item = {
+    id: UPDATE_NOTE, appId: OWN_ICON, app: 'ArgoDock', title: `ArgoDock ${version} jest gotowy`,
+    body: 'Kliknij, aby zaktualizować. Dock zniknie na chwilę i sam wróci.', time: Date.now()
+  }
+  notes.addOwn(item)
+  panels.broadcast('notifications', notes.notifications())
+  if (!config.settings.doNotDisturb) panels.sendBanner(item)
+}
+
 function openNote(id: number): void {
+  if (id === UPDATE_NOTE) {
+    notes.dismiss(id)
+    return void installUpdate()
+  }
   const link = notes.linkOf(id)
   const aumid = notes.appOf(id)
   notes.dismiss(id)
@@ -155,6 +175,7 @@ async function start(): Promise<void> {
   slowPoll()
   pollNotes()
   timers.push(setInterval(poll, 300), setInterval(slowPoll, 5000), setInterval(pollNotes, 500), setInterval(panels.watchCursor, 15))
+  timers.push(startUpdater(publish, announceUpdate))
 
   genie.startGenie((hwnd) => running.find((a) => a.windows.some((w) => w.hwnd === hwnd))?.id)
 
@@ -396,6 +417,8 @@ async function act(action: Action, sender: Electron.WebContents): Promise<void> 
       notes.clearNotifications()
       panels.broadcast('notifications', [])
       break
+    case 'updateCheck': void checkUpdate(); break
+    case 'updateInstall': void installUpdate(); break
   }
   publish()
 }
@@ -407,6 +430,7 @@ function openFolder(folder: Folder): void {
 function registerIpc(): void {
   ipcMain.handle('state', () => state())
   ipcMain.handle('icon', async (_e, id: string) => {
+    if (id === OWN_ICON) return apps.fileIcon(id, process.execPath)
     const file = /^file:\d+:(.+)$/.exec(id)?.[1]
     if (!file) return apps.iconFor(id, apps.lookup(id, running) ?? apps.byAumid(id))
     if (!desktop.isDesktopItem(file)) return null

@@ -23,7 +23,10 @@ export function SetupWindow() {
   const splash = location.hash === '#splash'
 
   useEffect(() => {
-    void setup.info().then(setInfo)
+    void setup.info().then((i) => {
+      setInfo(i)
+      if (i.auto) void start(true)
+    })
     return setup.onProgress(setProgress)
   }, [])
 
@@ -31,7 +34,7 @@ export function SetupWindow() {
     setClosing(true)
     setTimeout(then, 170)
   }
-  const start = async (): Promise<void> => {
+  const start = async (auto = false): Promise<void> => {
     setError('')
     setProgress(0)
     setStage('working')
@@ -42,7 +45,7 @@ export function SetupWindow() {
       return
     }
     // Chwila na dojechanie paska do końca.
-    setTimeout(() => setStage('done'), 450)
+    setTimeout(() => (auto ? leave(setup.open) : setStage('done')), 450)
   }
 
   if (splash) {

@@ -20,6 +20,13 @@ export interface Settings {
   barBackground: boolean
   liveGlass: boolean
   openAtLogin: boolean
+  /** Sprawdzanie i instalowanie nowych wersji bez pytania. */
+  autoUpdate: boolean
+}
+
+export interface UpdateState {
+  status: 'idle' | 'checking' | 'current' | 'downloading' | 'ready' | 'installing' | 'error'
+  version?: string
 }
 
 /** Położenie kursora względem okna i stan myszy widziany przez główny proces. */
@@ -61,6 +68,8 @@ export interface AppState {
   firstRun: boolean
   /** Najczęściej otwierane aplikacje. */
   suggested: string[]
+  version: string
+  update: UpdateState
 }
 
 /** Identyfikatory stałych elementów Docka. */
@@ -101,6 +110,7 @@ export type Action =
   | { type: 'desktopArrange' }
   | { type: 'notificationOpen' | 'notificationDismiss'; id: number }
   | { type: 'notificationsClear' }
+  | { type: 'updateCheck' | 'updateInstall' }
 
 export interface NotificationItem {
   id: number
@@ -205,6 +215,8 @@ export interface SetupInfo {
   mode: 'install' | 'update' | 'uninstall'
   target: string
   version: string
+  /** Aktualizacja uruchomiona przez program: bez pytania, a na koniec sam się otwiera. */
+  auto: boolean
 }
 export interface SetupOptions {
   /** Skrót na pulpicie przy instalacji. */

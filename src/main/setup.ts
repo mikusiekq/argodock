@@ -23,6 +23,8 @@ const APP_ID = 'app.argodock.desktop'
 const KEY = `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${NAME}`
 
 const uninstalling = process.argv.includes('--uninstall')
+/** Uruchomiony przez działający program: aktualizuje bez pytania i otwiera go ponownie. */
+const updating = process.argv.includes('--update')
 const source = dirname(process.execPath)
 const userData = join(app.getPath('appData'), app.getName())
 const startShortcut = join(app.getPath('appData'), 'Microsoft\\Windows\\Start Menu\\Programs', `${NAME}.lnk`)
@@ -225,7 +227,7 @@ async function uninstall({ settings }: SetupOptions): Promise<void> {
 async function info(): Promise<SetupInfo> {
   const found = uninstalling ? source : await installedAt()
   target = found ?? join(app.getPath('home'), 'AppData\\Local\\Programs', NAME)
-  return { mode: uninstalling ? 'uninstall' : found ? 'update' : 'install', target, version: app.getVersion() }
+  return { mode: uninstalling ? 'uninstall' : found ? 'update' : 'install', target, version: app.getVersion(), auto: updating && !!found }
 }
 
 function explain(error: unknown): string {

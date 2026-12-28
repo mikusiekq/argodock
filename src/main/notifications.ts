@@ -94,6 +94,12 @@ export function pollNotifications(): NotificationItem[] {
   }
 }
 
+/** Powiadomienie od samego programu. Nowsze zastępuje poprzednie o tym samym numerze. */
+export function addOwn(item: NotificationItem): void {
+  dismissed.delete(item.id)
+  list = [item, ...list.filter((n) => n.id !== item.id)].slice(0, 40)
+}
+
 export const notifications = (): NotificationItem[] => list.filter((n) => !dismissed.has(n.id))
 export const linkOf = (id: number): string | undefined => links.get(id)
 export const appOf = (id: number): string | undefined => list.find((n) => n.id === id)?.appId

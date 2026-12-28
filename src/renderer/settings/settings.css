@@ -75,4 +75,5 @@ h2 { font-size: 23px; font-weight: 640; letter-spacing: -0.024em; }
 
 .glass-button { flex: none; padding: 7px 15px; border-radius: 11px; background: rgb(206 182 255 / 0.13); border: 1px solid var(--edge); font-weight: 540; transition: background 0.18s; }
 .glass-button:hover { background: rgb(206 182 255 / 0.24); }
+.glass-button:disabled { opacity: 0.5; pointer-events: none; }
 :focus-visible { outline: 2px solid #c5adff; outline-offset: 2px; }

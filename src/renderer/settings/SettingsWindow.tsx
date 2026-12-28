@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { AppState, Settings } from '../../shared/types'
+import type { AppState, Settings, UpdateState } from '../../shared/types'
 import { argo } from '../ui/hooks'
 import { Slider } from '../ui/Slider'
 import { Symbol, type SymbolName } from '../ui/symbols'
@@ -17,10 +17,21 @@ const tabs = [
 ] as const satisfies { id: string; label: string; icon: SymbolName }[]
 type Tab = (typeof tabs)[number]['id']
 
+const updateTexts: Record<UpdateState['status'], string> = {
+  idle: '',
+  checking: 'Sprawdzanie…',
+  current: 'Masz najnowszą wersję',
+  downloading: 'Pobieranie nowej wersji…',
+  ready: 'Nowa wersja jest gotowa',
+  installing: 'Instalowanie…',
+  error: 'Nie udało się pobrać aktualizacji. Sprawdź połączenie i spróbuj ponownie.'
+}
+
 const patch = (p: Partial<Settings>): void => argo.act({ type: 'settings', patch: p })
 
 export function SettingsWindow({ state }: { state: AppState }) {
-  const { settings } = state
+  const { settings, update } = state
+  const updating = update.status === 'checking' || update.status === 'downloading' || update.status === 'installing'
   const [tab, setTab] = useState<Tab>('general')
   const [closing, setClosing] = useState(false)
   // Powitanie zostaje do zamknięcia okna, nawet gdy stan w międzyczasie się zmieni.
@@ -64,6 +75,17 @@ export function SettingsWindow({ state }: { state: AppState }) {
         <section className="card">
           {toggle('allDisplays', 'Pokazuj na wszystkich monitorach')}
           {toggle('reserveSpace', 'Nie zasłaniaj okien', 'Zmaksymalizowane okna nie wchodzą pod pasek menu ani pod stale widoczny Dock')}
+        </section>
+        <section className="card">
+          {toggle('autoUpdate', 'Aktualizuj automatycznie', 'Nowa wersja instaluje się przy starcie. Gdy ArgoDock już działa, dostaniesz powiadomienie.')}
+          <div className="row">
+            <span>Wersja {state.version}<small role="status">{updateTexts[update.status]}</small></span>
+            {update.status === 'ready' ? (
+              <button className="glass-button" onClick={() => argo.act({ type: 'updateInstall' })}>Zainstaluj {update.version}</button>
+            ) : (
+              <button className="glass-button" disabled={updating} onClick={() => argo.act({ type: 'updateCheck' })}>Sprawdź aktualizacje</button>
+            )}
+          </div>
         </section>
       </>
     ),

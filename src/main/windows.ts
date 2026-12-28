@@ -323,7 +323,7 @@ export function setKeyboard(p: Panel, on: boolean): void {
 
 export function summon(kind: Kind, sender: WebContents): void {
   const displayId = panelFor(sender)?.displayId ?? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id
-  panels.find((p) => p.kind === kind && p.displayId === displayId)?.window.webContents.send('summon')
+  panels.find((p) => p.kind === kind && p.displayId === displayId && !p.window.isDestroyed())?.window.webContents.send('summon')
 }
 
 // ---------------------------------------------------------------- źródło obrazu dla szkła

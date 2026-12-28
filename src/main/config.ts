@@ -12,6 +12,9 @@ interface Stored {
   desktopPlaces: DesktopState['places']
   notificationsClearedTo: number
   launches: Record<string, number>
+  /** Wersja, którą program próbował już zainstalować sam. */
+  updateTried: string | null
+  updateAnnounced: string | null
 }
 
 const defaults: Stored = {
@@ -31,14 +34,17 @@ const defaults: Stored = {
     desktopApps: false,
     barBackground: true,
     liveGlass: false,
-    openAtLogin: false
+    openAtLogin: false,
+    autoUpdate: true
   },
   pinned: null,
   firstRun: true,
   taskbarTaken: false,
   desktopPlaces: {},
   notificationsClearedTo: 0,
-  launches: {}
+  launches: {},
+  updateTried: null,
+  updateAnnounced: null
 }
 
 const file = join(app.getPath('userData'), 'argodock.json')
