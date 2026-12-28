@@ -63,39 +63,42 @@ const Launcher = () => {
 }
 
 const Gear = () => (
-  <Plate from="#a9adb6" to="#5f646e">
-    <g transform="translate(50 50)" fill="none" stroke="#f3f4f6">
-      {Array.from({ length: 24 }, (_, i) => (
-        <path key={i} d="M0-33v5" strokeWidth="4.400" strokeLinecap="round" transform={`rotate(${i * 15})`} />
+  <Plate from="#eceef2" to="#a4a8b1">
+    <g transform="translate(50 50)" fill="none" stroke="#4a4d55">
+      {Array.from({ length: 36 }, (_, i) => (
+        <path key={i} d="M0-35.5v5" strokeWidth="3" strokeLinecap="round" transform={`rotate(${i * 10})`} />
       ))}
-      <circle r="26" strokeWidth="5" />
-      {[90, 210, 330].map((a) => <path key={a} d="M8 0h17" strokeWidth="4.600" transform={`rotate(${a})`} />)}
-      <circle r="8" strokeWidth="4.600" />
+      <circle r="28.5" strokeWidth="5" />
+      <circle r="19.5" strokeWidth="1.6" opacity=".45" />
+      {[30, 150, 270].map((a) => <path key={a} d="M7 0h20" strokeWidth="5" transform={`rotate(${a})`} />)}
+      <circle r="7.500" strokeWidth="4.600" />
     </g>
   </Plate>
 )
 
 const Calculator = () => (
   <Plate from="#4a4b50" to="#1d1e21">
-    <rect x="19" y="17" width="62" height="17" rx="5" fill="#fff" opacity=".16" />
-    <path d="M62 25.500h12" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-    {Array.from({ length: 12 }, (_, i) => (
-      <circle key={i} cx={26 + (i % 4) * 16} cy={46 + Math.floor(i / 4) * 15.500} r="5.900" fill={i % 4 === 3 ? '#ff9f0a' : i < 4 ? '#c9cbd1' : '#8a8c93'} />
+    <rect x="18" y="13" width="64" height="16" rx="5" fill="#fff" opacity=".16" />
+    <path d="M65 21h10" stroke="#fff" strokeWidth="3.600" strokeLinecap="round" />
+    {Array.from({ length: 16 }, (_, i) => (
+      <circle key={i} cx={25.500 + (i % 4) * 16.300} cy={40 + Math.floor(i / 4) * 14.200} r="6" fill={i % 4 === 3 ? '#ff9f0a' : i < 4 ? '#c9cbd1' : '#8a8c93'} />
     ))}
   </Plate>
 )
 
 const Notes = () => (
-  <Plate from="#ffffff" to="#eceae4">
-    <path d="M0 0h100v29H0z" fill="#ffcc1f" />
-    <path d="M0 29h100" stroke="#d9a400" strokeWidth="1.200" strokeDasharray="1.500 4" strokeLinecap="round" />
-    <path d="M20 47h60M20 61h60M20 75h38" stroke="#b9b6ad" strokeWidth="3.600" strokeLinecap="round" />
+  <Plate from="#ffffff" to="#f1f0ec">
+    <path d="M0 0h100v28H0z" fill="#ffd22e" />
+    <path d="M0 27.500h100" stroke="#e0a800" strokeWidth="1" />
+    <path d="M9 34h84" stroke="#b4b1a8" strokeWidth="2.400" strokeDasharray="0 4.600" strokeLinecap="round" />
+    <path d="M4 50h92M4 65h92M4 80h92" stroke="#cfccc4" strokeWidth="1.700" />
   </Plate>
 )
 
 const Terminal = () => (
-  <Plate from="#3d4047" to="#0f1013">
-    <path d="m24 32 16 14-16 14M46 62h20" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+  <Plate from="#f3f4f6" to="#a9adb6">
+    <path d={SQUIRCLE} fill="#17181c" transform="translate(50 50) scale(.88) translate(-50 -50)" />
+    <path d="m23 27 10 7.500-10 7.500M37 44h13" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" strokeLinejoin="round" />
   </Plate>
 )
 
@@ -110,7 +113,7 @@ const Photos = () => {
   return (
     <Plate from="#ffffff" to="#eef0f4">
       <g transform="translate(50 50)" style={{ mixBlendMode: 'multiply' }}>
-        {petals.map((c, i) => <rect key={c} x="-9.500" y="-34" width="19" height="29" rx="9.500" fill={c} opacity=".86" transform={`rotate(${i * 45})`} />)}
+        {petals.map((c, i) => <rect key={c} x="-10.500" y="-37.500" width="21" height="32" rx="10.500" fill={c} opacity=".86" transform={`rotate(${i * 45})`} />)}
       </g>
     </Plate>
   )
@@ -134,6 +137,164 @@ const Calendar = () => {
     </Plate>
   )
 }
+
+const Music = () => (
+  <Plate from="#ff6478" to="#f5203f">
+    <path d="M40 33.500 67 27v34" fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
+    <path d="M37.500 32.500a3 3 0 0 1 2.300-2.900l26-6.200a3 3 0 0 1 3.700 2.900V37l-32 7.600z" fill="#fff" />
+    <path d="M40 34v35" stroke="#fff" strokeWidth="5" />
+    <ellipse cx="34" cy="69.500" rx="8.700" ry="7" fill="#fff" transform="rotate(-14 34 69.500)" />
+    <ellipse cx="61" cy="62.500" rx="8.700" ry="7" fill="#fff" transform="rotate(-14 61 62.500)" />
+  </Plate>
+)
+
+const Weather = () => (
+  <Plate from="#1f6fe5" to="#7fcbff">
+    <circle cx="38" cy="41" r="16.500" fill="#ffd426" />
+    <path d="M38 75a13 13 0 0 1-1.500-25.900A18.500 18.500 0 0 1 72 51.400 12 12 0 0 1 72 75z" fill="#fff" fillOpacity=".94" />
+  </Plate>
+)
+
+const Safari = () => {
+  const id = useId()
+  return (
+    <Plate from="#ffffff" to="#e4e6ea">
+      <defs><linearGradient id={`${id}s`} x2="0" y2="1"><stop stopColor="#1ccdfb" /><stop offset="1" stopColor="#1a62ee" /></linearGradient></defs>
+      <circle cx="50" cy="50" r="38.500" fill={`url(#${id}s)`} />
+      <g transform="translate(50 50)" stroke="#fff" strokeLinecap="round">
+        {Array.from({ length: 60 }, (_, i) => (
+          <path key={i} d={i % 5 ? 'M0-35.500v2.600' : 'M0-35.500v5.600'} strokeWidth={i % 5 ? 0.8 : 1.3} transform={`rotate(${i * 6})`} />
+        ))}
+      </g>
+      <g transform="translate(50 50) rotate(45)">
+        <path d="M0-31 5.600 0H-5.600z" fill="#ff3b30" />
+        <path d="M0 31 5.600 0H-5.600z" fill="#fff" />
+        <path d="M0-31V0H5.600zM0 31V0H5.600z" opacity=".13" />
+      </g>
+    </Plate>
+  )
+}
+
+const News = () => (
+  <Plate from="#ffffff" to="#f0f0f3">
+    <path d="M20 21h23l37 58H57z" fill="#ff2d55" />
+    <path d="M20 44v35h22.500z" fill="#ff6a83" />
+    <path d="M80 56V21H57.500z" fill="#ff6a83" />
+  </Plate>
+)
+
+const Stickies = () => (
+  <Plate from="#8fd0ff" to="#62b4f5">
+    <path d="M0 23h100v80H0z" fill="#ff9fc0" />
+    <path d="M0 23h100" stroke="#000" strokeOpacity=".12" strokeWidth="1.500" />
+    <path d="M0 37h100v66H0z" fill="#ffe36b" />
+    <path d="M0 37h100" stroke="#000" strokeOpacity=".12" strokeWidth="1.500" />
+    <path d="M22 53h56M22 65h56M22 77h34" stroke="#a8860f" strokeWidth="3.600" strokeLinecap="round" opacity=".75" />
+  </Plate>
+)
+
+const Screenshot = () => (
+  <Plate from="#5b606b" to="#24262c">
+    <rect x="20" y="23" width="60" height="54" rx="9" fill="none" stroke="#fff" strokeWidth="3.200" strokeDasharray="7.500 5.600" strokeLinecap="round" />
+    <path d="M34 45a4 4 0 0 1 4-4h4l3-4.500h10l3 4.500h4a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H38a4 4 0 0 1-4-4z" fill="#fff" />
+    <circle cx="50" cy="51.500" r="7" fill="none" stroke="#33363d" strokeWidth="3" />
+  </Plate>
+)
+
+const Activity = () => (
+  <Plate from="#33363d" to="#0c0d10">
+    <path d="M0 30h100M0 50h100M0 70h100M25 0v100M50 0v100M75 0v100" stroke="#fff" strokeOpacity=".1" strokeWidth="1" />
+    <path d="M4 54h21l6-12 8 32 11-50 9 44 6-14h31" fill="none" stroke="#3ee06a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+  </Plate>
+)
+
+const Freeform = () => (
+  <Plate from="#ffffff" to="#eceef2">
+    <g fill="none" strokeWidth="8" strokeLinecap="round">
+      <path d="M19 62c2-24 17-37 25-29s-14 30-5 36" stroke="#ffb800" />
+      <path d="M39 69c10 6 17-26 29-30" stroke="#ff4f6d" />
+      <path d="M68 39c13-3 9 14 3 21s4 14 12 6" stroke="#1d8dff" />
+    </g>
+  </Plate>
+)
+
+const Phone = () => (
+  <Plate from="#5cc3ff" to="#1c6cf2">
+    <rect x="33" y="17" width="34" height="66" rx="9.500" fill="#10131a" stroke="#fff" strokeWidth="3" />
+    <rect x="37.500" y="21.500" width="25" height="57" rx="5.500" fill="#d6ecff" />
+    <rect x="44" y="24.500" width="12" height="3.800" rx="1.900" fill="#10131a" />
+    <path d="M45 74.500h10" stroke="#10131a" strokeWidth="1.800" strokeLinecap="round" />
+  </Plate>
+)
+
+const Clock = () => (
+  <Plate from="#3a3b40" to="#0d0e10">
+    <circle cx="50" cy="50" r="37" fill="#fff" />
+    {Array.from({ length: 12 }, (_, i) => {
+      const a = ((i + 1) / 6) * Math.PI
+      return <text key={i} x={50 + Math.sin(a) * 29.500} y={53.200 - Math.cos(a) * 29.500} textAnchor="middle" fontSize="9" fontWeight="600" fill="#1c1c1e">{i + 1}</text>
+    })}
+    <path d="M50 50 35.500 40.500M50 50l13.500-21" stroke="#1c1c1e" strokeWidth="3.400" strokeLinecap="round" />
+    <path d="M50 43v33" stroke="#ff9f0a" strokeWidth="1.500" strokeLinecap="round" />
+    <circle cx="50" cy="50" r="2.700" fill="#ff9f0a" />
+  </Plate>
+)
+
+const Maps = () => (
+  <Plate from="#8be07a" to="#5cc45c">
+    <path d="M58 0h42v46C80 44 64 26 58 0z" fill="#5cc3ff" />
+    <path d="M0 60 100 84v20H0z" fill="#f4f1e8" />
+    <path d="M27-4c0 40 10 62 46 108" fill="none" stroke="#fff" strokeWidth="17" />
+    <path d="M27-4c0 40 10 62 46 108" fill="none" stroke="#ffd02e" strokeWidth="11" />
+    <path d="M-4 48 104 72" stroke="#fff" strokeWidth="8" />
+    <circle cx="57" cy="55" r="17" fill="#1d7cf5" stroke="#fff" strokeWidth="3" />
+    <path d="m57 44 8.500 20-8.500-4.500-8.500 4.500z" fill="#fff" />
+  </Plate>
+)
+
+const VoiceMemos = () => (
+  <Plate from="#2e2f34" to="#08090a">
+    {[7, 14, 24, 42, 30, 54, 36, 20, 30, 14, 7].map((h, i) => (
+      <path key={i} d={`M${17 + i * 6.600} ${50 - h / 2}v${h}`} stroke={i < 6 ? '#ff453a' : '#fff'} strokeWidth="3.300" strokeLinecap="round" />
+    ))}
+  </Plate>
+)
+
+const Reminders = () => (
+  <Plate from="#ffffff" to="#eff0f3">
+    {['#1d8dff', '#ff9f0a', '#ff3b30'].map((c, i) => (
+      <g key={c} transform={`translate(0 ${28 + i * 22})`}>
+        <circle cx="25" r="7" fill="none" stroke={c} strokeWidth="2" /><circle cx="25" r="4.300" fill={c} />
+        <path d="M40 0h40" stroke="#c4c6cc" strokeWidth="3.200" strokeLinecap="round" />
+      </g>
+    ))}
+  </Plate>
+)
+
+const Contacts = () => (
+  <Plate from="#f5f0e8" to="#d9cfc0">
+    <path d="M86 0h14v100H86z" fill="#fff" opacity=".6" />
+    {['#ff6a5c', '#ffb02e', '#4fc36a', '#3b9cff'].map((c, i) => <path key={c} d={`M86 ${16 + i * 18}h14v14H86z`} fill={c} />)}
+    <circle cx="45" cy="41" r="13" fill="#8a8073" />
+    <path d="M19 78c2-15 13-20.500 26-20.500S69 63 71 78z" fill="#8a8073" />
+  </Plate>
+)
+
+const Camera = () => (
+  <Plate from="#e9ebef" to="#9da2ac">
+    <circle cx="50" cy="50" r="31" fill="#1b1d22" stroke="#fff" strokeOpacity=".7" strokeWidth="2.500" />
+    <circle cx="50" cy="50" r="21" fill="#2c4d86" /><circle cx="50" cy="50" r="12.500" fill="#101624" />
+    <circle cx="42" cy="41" r="5" fill="#fff" opacity=".7" /><circle cx="80" cy="20" r="3.600" fill="#34c759" />
+  </Plate>
+)
+
+const Movies = () => (
+  <Plate from="#3b3d44" to="#0b0c0e">
+    <rect x="18" y="27" width="64" height="42" rx="7" fill="none" stroke="#fff" strokeWidth="4" />
+    <path d="M37 77h26" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    <path d="M44 39.500v17a1.500 1.500 0 0 0 2.300 1.300l13-8.500a1.500 1.500 0 0 0 0-2.600l-13-8.500a1.500 1.500 0 0 0-2.300 1.300z" fill="#fff" />
+  </Plate>
+)
 
 const Trash = ({ full }: { full: boolean }) => {
   const id = useId()
@@ -175,11 +336,28 @@ const art: [RegExp, () => ReactNode][] = [
   [/immersivecontrolpanel|SystemToast/i, Gear],
   [/WindowsCalculator/i, Calculator],
   [/WindowsNotepad|\\notepad\.exe$/i, Notes],
-  [/WindowsTerminal/i, Terminal],
+  [/WindowsTerminal|\\cmd\.exe$/i, Terminal],
   [/Microsoft\.WindowsStore/i, Store],
   [/Windows\.Photos|OneDrive\.Photos/i, Photos],
   [/OutlookForWindows|windowscommunicationsapps.*mail/i, Mail],
-  [/windowscommunicationsapps.*calendar/i, Calendar]
+  [/windowscommunicationsapps.*calendar/i, Calendar],
+  [/^MSEdge$|\\msedge\.exe$/i, Safari],
+  [/ZuneMusic|MediaPlayer32|\\wmplayer\.exe$/i, Music],
+  [/ZuneVideo/i, Movies],
+  [/BingWeather/i, Weather],
+  [/BingNews/i, News],
+  [/MicrosoftStickyNotes|OneNote\.MemoryPreview/i, Stickies],
+  [/Microsoft\.ScreenSketch|\\SnippingTool\.exe$/i, Screenshot],
+  // Menedżer zadań nie ma w menu Start czytelnej nazwy, tylko numer nadany przez Windows.
+  [/846A7258-BB71-B472-2A5B-7957CFEA7BA8|\\Taskmgr\.exe$/i, Activity],
+  [/Microsoft\.Paint_|\\mspaint\.exe$/i, Freeform],
+  [/Microsoft\.YourPhone/i, Phone],
+  [/WindowsAlarms/i, Clock],
+  [/WindowsMaps/i, Maps],
+  [/WindowsSoundRecorder/i, VoiceMemos],
+  [/Microsoft\.Todos/i, Reminders],
+  [/Microsoft\.People/i, Contacts],
+  [/WindowsCamera/i, Camera]
 ]
 
 export function AppIcon({ id, trashFull = false, visible = true }: { id: string; trashFull?: boolean; visible?: boolean }) {
