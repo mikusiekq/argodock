@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { SetupInfo } from '../../shared/types'
 import { Silk } from '../settings/Silk'
+import { Logo } from '../ui/Logo'
 import { Symbol } from '../ui/symbols'
 
 const setup = window.setup
@@ -52,7 +53,7 @@ export function SetupWindow() {
     return (
       <div className="window setup splash">
         <Silk />
-        <h1 className="wordmark">argodock</h1>
+        <h1 className="wordmark"><Logo />argodock</h1>
         <p className="lead">Przygotowywanie instalatora…</p>
       </div>
     )
@@ -64,7 +65,7 @@ export function SetupWindow() {
     <div className={`window setup${closing ? ' closing' : ''}`}>
       <Silk />
       <div className="grip" />
-      <h1 className="wordmark">argodock</h1>
+      <h1 className="wordmark"><Logo />argodock</h1>
       <div className="stage" key={stage}>
         {stage === 'start' && (
           <>

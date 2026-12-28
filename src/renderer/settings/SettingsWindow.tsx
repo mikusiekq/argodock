@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import type { AppState, Settings, UpdateState } from '../../shared/types'
 import { argo } from '../ui/hooks'
 import { Slider } from '../ui/Slider'
+import { Logo } from '../ui/Logo'
 import { Symbol, type SymbolName } from '../ui/symbols'
 import { Silk } from './Silk'
 
@@ -163,7 +164,7 @@ export function SettingsWindow({ state }: { state: AppState }) {
     <div className={`window${closing ? ' closing' : ''}`}>
       <Silk />
       <aside className="sidebar">
-        <h1 className="wordmark">argodock</h1>
+        <h1 className="wordmark"><Logo />argodock</h1>
         <nav style={{ '--index': index } as CSSProperties}>
           <i className="marker" />
           {tabs.map((t) => (

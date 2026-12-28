@@ -2,7 +2,8 @@
 
 .setup { flex-direction: column; align-items: center; justify-content: center; gap: 0; }
 .setup .grip { position: absolute; inset: 0 0 auto; height: 84px; -webkit-app-region: drag; }
-.setup .wordmark { padding: 0; font-size: 50px; letter-spacing: -0.045em; }
+.setup .wordmark { flex-direction: column; gap: 14px; padding: 0; font-size: 50px; letter-spacing: -0.045em; }
+.setup .wordmark .logo { width: 62px; height: 62px; }
 .stage { display: flex; flex-direction: column; align-items: center; width: 440px; min-height: 232px; animation: page 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); }
 .lead { margin: 16px 0 26px; font-size: 15px; color: rgb(232 222 255 / 0.8); text-align: center; }
 .setup .card { width: 100%; }
