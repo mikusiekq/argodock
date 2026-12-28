@@ -154,7 +154,7 @@ async function start(): Promise<void> {
   panels.syncWindows()
   slowPoll()
   pollNotes()
-  timers.push(setInterval(poll, 300), setInterval(slowPoll, 5000), setInterval(pollNotes, 500))
+  timers.push(setInterval(poll, 300), setInterval(slowPoll, 5000), setInterval(pollNotes, 500), setInterval(panels.watchCursor, 15))
 
   genie.startGenie((hwnd) => running.find((a) => a.windows.some((w) => w.hwnd === hwnd))?.id)
 
@@ -422,8 +422,7 @@ function registerIpc(): void {
   ipcMain.on('genie-done', (_e, hwnd: number) => genie.finished(hwnd))
   ipcMain.on('interactive', (e, on: boolean) => {
     const p = panels.panelFor(e.sender)
-    if (on) p?.window.setIgnoreMouseEvents(false)
-    else p?.window.setIgnoreMouseEvents(true, { forward: true })
+    if (p) panels.setCatching(p, on)
   })
   ipcMain.on('popup', (e, open: boolean) => {
     const p = panels.panelFor(e.sender)

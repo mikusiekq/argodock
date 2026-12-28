@@ -14,6 +14,9 @@ interface Panel {
   popup: boolean
   hidden: boolean
   covered: boolean
+  /** Czy okno ma łapać mysz, zamiast przepuszczać ją do okien pod spodem. */
+  catching: boolean
+  inside: boolean
 }
 
 const panels: Panel[] = []
@@ -97,12 +100,15 @@ function create(kind: Kind, d: Display): Panel {
     }
   })
   if (kind !== 'desktop') window.setAlwaysOnTop(true, 'screen-saver')
-  window.setIgnoreMouseEvents(true, { forward: true })
+  window.setIgnoreMouseEvents(true)
   window.on('page-title-updated', (e) => e.preventDefault())
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (e) => e.preventDefault())
+  // Okno bez działającej strony nie reaguje, a mogłoby dalej zasłaniać ekran przed myszą. Po chwili powstaje nowe.
+  window.webContents.on('render-process-gone', () => setImmediate(() => window.destroy()))
+  window.on('unresponsive', () => window.webContents.forcefullyCrashRenderer())
 
-  const panel: Panel = { kind, displayId: d.id, window, popup: false, hidden: false, covered: false }
+  const panel: Panel = { kind, displayId: d.id, window, popup: false, hidden: false, covered: false, catching: false, inside: false }
   window.once('ready-to-show', () => {
     // setBounds po utworzeniu: monitory o różnym skalowaniu potrafią przekłamać rozmiar startowy.
     window.setBounds(bounds(kind, d))
@@ -168,6 +174,7 @@ export function syncWindows(): void {
   for (const p of [...panels]) {
     if (!p.window.isDestroyed() && wants(p.kind, p.displayId)) continue
     panels.splice(panels.indexOf(p), 1)
+    if (p.popup) setPopup(p, false)
     if (p.window.isDestroyed()) continue
     win32.releaseEdge(handle(p.window))
     p.window.destroy()
@@ -246,6 +253,39 @@ export function updateFullscreen(fg: win32.ForegroundInfo): void {
 }
 
 // ---------------------------------------------------------------- wejście
+
+export function setCatching(p: Panel, on: boolean): void {
+  p.catching = on
+  if (!p.window.isDestroyed()) p.window.setIgnoreMouseEvents(!on)
+}
+
+let lastCursor = ''
+let lastPulse = 0
+
+/**
+ * Mówi oknom, gdzie jest kursor. Przezroczyste okna nie dostają zdarzeń myszy, a przekazywanie ich przez Electrona
+ * i samo „puszczenie przycisku" potrafią zginąć. Okno Docka zajmuje prawie cały ekran, więc zostawione w trybie
+ * łapania blokowało wszystkie kliknięcia. Dlatego stan bierzemy wprost z systemu i co chwilę go potwierdzamy.
+ */
+export function watchCursor(): void {
+  const c = screen.getCursorScreenPoint()
+  const down = win32.pressed().mouse
+  const now = Date.now()
+  const pulse = now - lastPulse >= 300
+  const key = `${c.x},${c.y},${down}`
+  if (key === lastCursor && !pulse) return
+  lastCursor = key
+  if (pulse) lastPulse = now
+  for (const p of panels) {
+    if (p.window.isDestroyed()) continue
+    const b = p.window.getBounds()
+    const inside = !p.hidden && c.x >= b.x && c.x < b.x + b.width && c.y >= b.y && c.y < b.y + b.height
+    if (!inside && !p.inside && !pulse) continue
+    p.inside = inside
+    if (pulse && win32.clickThrough(handle(p.window)) === p.catching) setCatching(p, p.catching)
+    p.window.webContents.send('cursor', { x: c.x - b.x, y: c.y - b.y, inside, down, catching: p.catching })
+  }
+}
 
 let watcher: NodeJS.Timeout | null = null
 

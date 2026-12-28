@@ -37,6 +37,7 @@ const bridge: Bridge = {
   interactive: (value) => ipcRenderer.send('interactive', value),
   popup: (value) => ipcRenderer.send('popup', value),
   keyboard: (value) => ipcRenderer.send('keyboard', value),
+  onCursor: (cb) => on('cursor', cb),
   onDismiss: (cb) => on('dismiss', cb),
   onSummon: (cb) => on('summon', cb),
   pathForFile: (file) => webUtils.getPathForFile(file)

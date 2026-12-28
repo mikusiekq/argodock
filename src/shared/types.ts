@@ -22,6 +22,15 @@ export interface Settings {
   openAtLogin: boolean
 }
 
+/** Położenie kursora względem okna i stan myszy widziany przez główny proces. */
+export interface CursorState {
+  x: number
+  y: number
+  inside: boolean
+  down: boolean
+  catching: boolean
+}
+
 export interface DockApp {
   id: string
   name: string
@@ -185,6 +194,7 @@ export interface Bridge {
   interactive(on: boolean): void
   popup(open: boolean): void
   keyboard(on: boolean): void
+  onCursor(cb: (cursor: CursorState) => void): () => void
   onDismiss(cb: () => void): () => void
   /** Prośba o otwarcie głównego panelu okna: listy aplikacji w Docku. */
   onSummon(cb: () => void): () => void

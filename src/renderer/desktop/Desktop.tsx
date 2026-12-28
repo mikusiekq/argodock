@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BAR_HEIGHT, type AppState, type DesktopItem, type DesktopState } from '../../shared/types'
 import { FolderArt, ProgramIcon } from '../ui/AppIcon'
-import { argo, holdMouse, useIcon, usePopup } from '../ui/hooks'
+import { argo, holdMouse, ifMouse, useIcon, usePopup } from '../ui/hooks'
 import { GlassMenu, type MenuEntry } from '../ui/Menu'
 
 const CELL_W = 104
@@ -70,7 +70,10 @@ export function Desktop({ state }: { state: AppState }) {
     setMenu(null)
     setSelected(item.path)
     if (e.button !== 0) return
-    const release = holdMouse()
+    const release = holdMouse(ifMouse(e, () => {
+      last = null
+      end()
+    }))
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
     const from = spots.get(item.path)!
     const dx = e.clientX - from.x

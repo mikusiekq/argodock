@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppState, DockApp } from '../../shared/types'
 import { Glass, material, useGlassRenderer } from '../glass/Glass'
 import { AppIcon } from '../ui/AppIcon'
-import { argo, usePopup } from '../ui/hooks'
+import { argo, holdMouse, ifMouse, usePopup } from '../ui/hooks'
 import { GlassMenu } from '../ui/Menu'
 import { Symbol } from '../ui/symbols'
 
@@ -91,14 +91,21 @@ export function Launcher({ state, close: unmount, launch, drop }: Props) {
       dragged.current = true
       setGhost({ id: app.id, x: m.clientX, y: m.clientY })
     }
-    const end = (m: PointerEvent): void => {
+    const stop = (): void => {
       removeEventListener('pointermove', move)
       removeEventListener('pointerup', end)
+      removeEventListener('pointercancel', stop)
+      release()
       setGhost(null)
+    }
+    const end = (m: PointerEvent): void => {
+      stop()
       if (dragged.current) drop(app, m.clientX, m.clientY)
     }
+    const release = holdMouse(ifMouse(e, stop))
     addEventListener('pointermove', move)
     addEventListener('pointerup', end)
+    addEventListener('pointercancel', stop)
   }
 
   const entry = (app: DockApp, key = app.id) => (

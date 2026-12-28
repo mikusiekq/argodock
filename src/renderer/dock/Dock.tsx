@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DOCK_GAP, DOWNLOADS, FINDER, LAUNCHER, TRASH, type AppState, type DockApp } from '../../shared/types'
 import { Glass, material, useGlassRenderer } from '../glass/Glass'
 import { AppIcon } from '../ui/AppIcon'
-import { argo, holdMouse, usePopup } from '../ui/hooks'
+import { argo, holdMouse, ifMouse, usePopup } from '../ui/hooks'
 import { GlassMenu, type MenuEntry } from '../ui/Menu'
 import { Genie } from './Genie'
 import { Launcher } from './Launcher'
@@ -320,17 +320,20 @@ export function Dock({ state }: { state: AppState }) {
   const beginDrag = (item: Item, e: React.PointerEvent): void => {
     suppressClick.current = false
     if (e.button !== 0 || !item.pinned) return
-    const release = holdMouse()
+    const release = holdMouse(ifMouse(e, () => end(true)))
     const d: Drag = { id: item.id, startX: e.clientX, startY: e.clientY, moved: false, out: false, order: null }
     drag.current = d
     const target = e.currentTarget as HTMLElement
     target.setPointerCapture(e.pointerId)
-    const end = (): void => {
-      target.removeEventListener('pointerup', end)
-      target.removeEventListener('pointercancel', end)
+    const done = (): void => end(false)
+    const end = (lost: boolean): void => {
+      target.removeEventListener('pointerup', done)
+      target.removeEventListener('pointercancel', done)
       release()
       drag.current = null
       setDragging(null)
+      wake()
+      if (lost) return setOrder(null)
       if (!d.moved) return
       suppressClick.current = true
       if (d.out) argo.act({ type: 'unpin', id: d.id })
@@ -342,8 +345,8 @@ export function Dock({ state }: { state: AppState }) {
       }
       wake()
     }
-    target.addEventListener('pointerup', end)
-    target.addEventListener('pointercancel', end)
+    target.addEventListener('pointerup', done)
+    target.addEventListener('pointercancel', done)
   }
 
   // -------------------------------------------------------------- upuszczanie plików

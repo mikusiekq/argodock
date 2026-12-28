@@ -387,6 +387,9 @@ export function sendKeys(...codes: number[]): void {
   for (const c of [...codes].reverse()) keybdEvent(c, 0, 2, 0)
 }
 
+/** Czy okno przepuszcza mysz do tego, co jest pod nim. */
+export const clickThrough = (hwnd: number): boolean => (GetWindowLong(hwnd, -20) & 0x20) !== 0
+
 /** Czy lewy lub prawy przycisk albo Escape są teraz wciśnięte. */
 export function pressed(): { mouse: boolean; escape: boolean } {
   return {

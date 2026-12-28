@@ -59,6 +59,7 @@ function create(target: number): Overlay {
   })
   window.setIgnoreMouseEvents(true)
   window.on('page-title-updated', (e) => e.preventDefault())
+  window.webContents.on('render-process-gone', () => setImmediate(() => window.destroy()))
   const overlay: Overlay = { target, window, sent: '', bounds: '', ready: false, rect: null, catching: false }
   window.webContents.once('did-finish-load', () => {
     overlay.ready = true

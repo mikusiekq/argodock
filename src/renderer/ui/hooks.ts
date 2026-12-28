@@ -24,7 +24,9 @@ export function useAppState(): AppState | null {
 
 // Okno jest większe niż to, co widać. Mysz łapiemy tylko nad elementami z atrybutem data-hit.
 let catching = false
-let held = 0
+let releasedAt = 0
+/** Powody, dla których okno łapie mysz w całości. Przeciąganie ma funkcję, która je przerywa. */
+const holds = new Set<{ cancel?: () => void }>()
 
 function setCatching(on: boolean): void {
   if (catching === on) return
@@ -32,25 +34,44 @@ function setCatching(on: boolean): void {
   argo.interactive(on)
 }
 
-function test(x: number, y: number): void {
-  setCatching(held > 0 || !!document.elementFromPoint(x, y)?.closest('[data-hit]'))
-}
+const test = (x: number, y: number): void =>
+  setCatching(holds.size > 0 || !!document.elementFromPoint(x, y)?.closest('[data-hit]'))
 
-addEventListener('mousemove', (e) => test(e.clientX, e.clientY))
-document.addEventListener('mouseleave', () => held === 0 && setCatching(false))
+// Instalator korzysta z tych samych elementów, ale nie jest nakładką.
+argo?.onCursor(({ x, y, inside, down, catching: actual }) => {
+  if (actual !== catching) argo.interactive(catching)
+  if (down) releasedAt = 0
+  else {
+    releasedAt ||= performance.now()
+    // Przycisk od dawna jest puszczony, a przeciąganie trwa: zdarzenie zginęło, na przykład przy zmianie okna.
+    if (performance.now() - releasedAt > 250) for (const h of [...holds]) h.cancel?.()
+  }
+  if (inside) {
+    // Gdy okno łapie mysz, prawdziwe zdarzenia przychodzą same.
+    if (!catching) dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y }))
+    test(x, y)
+  } else if (!holds.size) {
+    document.dispatchEvent(new MouseEvent('mouseleave'))
+    setCatching(false)
+  }
+})
 
-/** Łapie mysz w całym oknie, dopóki nie zostanie wywołana zwrócona funkcja. */
-export function holdMouse(): () => void {
-  held++
+/**
+ * Łapie mysz w całym oknie, dopóki nie zostanie wywołana zwrócona funkcja.
+ * `cancel` podaje przeciąganie: zostanie wywołane, jeśli zginie zdarzenie puszczenia przycisku.
+ */
+export function holdMouse(cancel?: () => void): () => void {
+  const hold = { cancel }
+  holds.add(hold)
   setCatching(true)
-  let released = false
   return () => {
-    if (released) return
-    released = true
-    held--
-    if (held === 0) setCatching(false)
+    if (holds.delete(hold) && !holds.size) setCatching(false)
   }
 }
+
+/** Palec i pióro nie wciskają przycisku myszy, więc ich nie da się w ten sposób sprawdzić. */
+export const ifMouse = (e: { pointerType: string }, cancel: () => void): (() => void) | undefined =>
+  e.pointerType === 'mouse' ? cancel : undefined
 
 /** Otwarte menu lub panel: łapie mysz i zamyka się po kliknięciu gdziekolwiek poza nim. */
 export function usePopup(open: boolean, close: () => void): void {
