@@ -110,6 +110,7 @@ function follow(o: Overlay): void {
     o.window.webContents.send('titlebar', state)
   }
   if (!o.window.isVisible()) o.window.showInactive()
+  win32.keepClickable(handle(o.window))
   win32.placeAbove(handle(o.window), o.target)
 }
 

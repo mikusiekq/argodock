@@ -16,6 +16,9 @@ import * as panels from './windows'
 import * as win32 from './win32'
 import { captureVolumeKeys, captureWinKey, startWinKey, stopWinKey, type VolumeKey } from './winkey'
 
+// Chromium usypia okna, które uzna za zasłonięte, na przykład przy blokadzie ekranu. Nasze przestawały potem przyjmować kliknięcia.
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
+
 // Drugie uruchomienie tylko przekazuje polecenie pierwszemu. Wychodzi od razu, bez sprzątania po pasku zadań.
 if (!app.requestSingleInstanceLock() || process.argv.includes('--quit')) app.exit()
 else void app.whenReady().then(start)

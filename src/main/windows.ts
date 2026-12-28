@@ -282,6 +282,7 @@ export function watchCursor(): void {
     const inside = !p.hidden && c.x >= b.x && c.x < b.x + b.width && c.y >= b.y && c.y < b.y + b.height
     if (!inside && !p.inside && !pulse) continue
     p.inside = inside
+    if (pulse && !p.hidden) win32.keepClickable(handle(p.window))
     if (pulse && win32.clickThrough(handle(p.window)) === p.catching) setCatching(p, p.catching)
     p.window.webContents.send('cursor', { x: c.x - b.x, y: c.y - b.y, inside, down, catching: p.catching })
   }

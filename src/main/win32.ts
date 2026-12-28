@@ -389,6 +389,15 @@ export function sendKeys(...codes: number[]): void {
   for (const c of [...codes].reverse()) keybdEvent(c, 0, 2, 0)
 }
 
+/**
+ * Kliknięcia przyjmuje wewnętrzne okno Chromium, a samo okno bez fokusu je odrzuca. Przy wyłączonym usypianiu w tle
+ * Chromium chowa to wnętrze razem z oknem, ale już go nie pokazuje: ikony reagują na kursor, a kliknięcia przepadają.
+ */
+export function keepClickable(hwnd: number): void {
+  const content = Number(FindWindowEx(hwnd, 0, 'Chrome_RenderWidgetHostHWND', null))
+  if (content && !IsWindowVisible(content)) ShowWindow(content, 8)
+}
+
 /** Czy okno przepuszcza mysz do tego, co jest pod nim. */
 export const clickThrough = (hwnd: number): boolean => (GetWindowLong(hwnd, -20) & 0x20) !== 0
 
