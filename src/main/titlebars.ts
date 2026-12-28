@@ -17,10 +17,14 @@ interface Overlay {
   ready: boolean
   rect: win32.PhysicalRect | null
   catching: boolean
+  /** Ile razy z rzędu nie udało się odczytać paska widocznego okna. */
+  misses: number
 }
 
 const LIMIT = 12
 const overlays = new Map<number, Overlay>()
+/** Załadowana nakładka na zapas. Dzięki niej nowe okno od razu dostaje nasz pasek, bez błysku windowsowego. */
+let spare: Overlay | null = null
 let timer: NodeJS.Timeout | null = null
 let fastUntil = 0
 let theme = false
@@ -50,7 +54,7 @@ function watchMouse(): void {
 
 const handle = (w: BrowserWindow): number => Number(w.getNativeWindowHandle().readBigInt64LE(0))
 
-function create(target: number): Overlay {
+function create(): Overlay {
   const window = new BrowserWindow({
     width: 300, height: 32, show: false, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
     resizable: false, movable: false, minimizable: false, maximizable: false, skipTaskbar: true, focusable: false,
@@ -60,7 +64,7 @@ function create(target: number): Overlay {
   window.setIgnoreMouseEvents(true)
   window.on('page-title-updated', (e) => e.preventDefault())
   window.webContents.on('render-process-gone', () => setImmediate(() => window.destroy()))
-  const overlay: Overlay = { target, window, sent: '', bounds: '', ready: false, rect: null, catching: false }
+  const overlay: Overlay = { target: 0, window, sent: '', bounds: '', ready: false, rect: null, catching: false, misses: 0 }
   window.webContents.once('did-finish-load', () => {
     overlay.ready = true
     follow(overlay)
@@ -71,9 +75,19 @@ function create(target: number): Overlay {
   return overlay
 }
 
+function take(target: number): Overlay {
+  const overlay = spare && !spare.window.isDestroyed() ? spare : create()
+  spare = null
+  overlay.target = target
+  return overlay
+}
+
 function follow(o: Overlay): void {
-  if (!o.ready || o.window.isDestroyed()) return
+  if (!o.target || !o.ready || o.window.isDestroyed()) return
   const bar = win32.titleBar(o.target)
+  // Zajęta aplikacja potrafi na moment nie odpowiedzieć. Chowanie paska od razu dawało mignięcie.
+  if (!bar && win32.isShown(o.target) && !win32.isMinimized(o.target) && ++o.misses < 4) return
+  if (bar) o.misses = 0
   o.rect = bar?.rect ?? null
   if (!bar) {
     if (o.window.isVisible()) o.window.hide()
@@ -86,8 +100,6 @@ function follow(o: Overlay): void {
     fastUntil = Date.now() + 400
     o.window.setBounds(screen.screenToDipRect(null, bar.rect))
   }
-  if (!o.window.isVisible()) o.window.showInactive()
-  win32.placeAbove(handle(o.window), o.target)
   const state: TitleBarState = {
     title: bar.title, active: bar.active, maximized: bar.maximized, dark: theme,
     canMinimize: bar.canMinimize, canMaximize: bar.canMaximize, canClose: bar.canClose
@@ -97,7 +109,16 @@ function follow(o: Overlay): void {
     o.sent = json
     o.window.webContents.send('titlebar', state)
   }
+  if (!o.window.isVisible()) o.window.showInactive()
+  win32.placeAbove(handle(o.window), o.target)
 }
+
+genie.onWindowMoved(() => {
+  fastUntil = Date.now() + 500
+  if (!timer) return
+  clearTimeout(timer)
+  tick()
+})
 
 function tick(): void {
   for (const o of overlays.values()) follow(o)
@@ -116,7 +137,17 @@ export function syncTitleBars(windows: win32.NativeWindow[], enabled: boolean, d
     overlays.delete(target)
     if (!o.window.isDestroyed()) o.window.destroy()
   }
-  for (const target of wanted) if (!overlays.has(target)) overlays.set(target, create(target))
+  for (const target of wanted) {
+    if (overlays.has(target)) continue
+    const overlay = take(target)
+    overlays.set(target, overlay)
+    follow(overlay)
+  }
+  if (enabled && (!spare || spare.window.isDestroyed())) spare = create()
+  if (!enabled && spare) {
+    if (!spare.window.isDestroyed()) spare.window.destroy()
+    spare = null
+  }
   if (overlays.size && !timer) {
     tick()
     mouse = setInterval(watchMouse, 15)
@@ -136,7 +167,7 @@ export function titleBarAction(sender: WebContents, op: TitleBarOp): void {
   const o = bySender(sender)
   if (!o) return
   if (op === 'close') win32.closeWindow(o.target)
-  else if (op === 'minimize') void genie.minimize(o.target).then(() => !o.window.isDestroyed() && o.window.hide())
+  else if (op === 'minimize') void genie.minimize(o.target)
   else if (op === 'maximize') win32.toggleMaximize(o.target)
   else if (op === 'focus') win32.activateWindow(o.target)
   else if (op === 'menu') {

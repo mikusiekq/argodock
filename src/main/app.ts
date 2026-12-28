@@ -120,6 +120,15 @@ function poll(): void {
   publish()
 }
 
+let lastForeground = 0
+/** Nowe okno prawie zawsze wychodzi na wierzch, więc wtedy nie czekamy na zwykłe odświeżenie. */
+function watchForeground(): void {
+  const hwnd = win32.foregroundHandle()
+  if (!hwnd || hwnd === lastForeground) return
+  lastForeground = hwnd
+  poll()
+}
+
 function slowPoll(): void {
   volume = win32.getVolume()
   battery = win32.battery()
@@ -176,6 +185,8 @@ async function start(): Promise<void> {
   pollNotes()
   timers.push(setInterval(poll, 300), setInterval(slowPoll, 5000), setInterval(pollNotes, 500), setInterval(panels.watchCursor, 15))
   timers.push(startUpdater(publish, announceUpdate))
+
+  timers.push(setInterval(watchForeground, 40))
 
   genie.startGenie((hwnd) => running.find((a) => a.windows.some((w) => w.hwnd === hwnd))?.id)
 
@@ -443,6 +454,7 @@ function registerIpc(): void {
   ipcMain.on('act', (e, action: Action) => void act(action, e.sender))
   ipcMain.handle('notifications', () => notes.notifications())
   ipcMain.on('titlebar', (e, op: TitleBarOp) => bars.titleBarAction(e.sender, op))
+  ipcMain.on('genie-ready', (_e, hwnd: number) => genie.ready(hwnd))
   ipcMain.on('genie-done', (_e, hwnd: number) => genie.finished(hwnd))
   ipcMain.on('interactive', (e, on: boolean) => {
     const p = panels.panelFor(e.sender)

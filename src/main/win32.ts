@@ -57,6 +57,8 @@ const SystemParametersInfo = user32.func('__stdcall', 'SystemParametersInfoW', '
 const SendMessageTimeout = user32.func('__stdcall', 'SendMessageTimeoutW', 'intptr', [
   'intptr', 'uint32', 'intptr', 'str16', 'uint32', 'uint32', 'void *'
 ])
+const HitTest = user32.func('__stdcall', 'SendMessageTimeoutW', 'intptr', ['intptr', 'uint32', 'intptr', 'intptr', 'uint32', 'uint32', 'void *'])
+const GetDpiForWindow = user32.func('__stdcall', 'GetDpiForWindow', 'uint32', ['intptr'])
 const SetWindowLongPtr = user32.func('__stdcall', 'SetWindowLongPtrW', 'intptr', ['intptr', 'int', 'intptr'])
 const SetWindowPos = user32.func('__stdcall', 'SetWindowPos', 'int', ['intptr', 'intptr', 'int', 'int', 'int', 'int', 'uint32'])
 const GetFileAttributes = kernel32.func('__stdcall', 'GetFileAttributesW', 'uint32', ['str16'])
@@ -585,6 +587,22 @@ export async function captureWindow(hwnd: number): Promise<WindowShot | null> {
     DeleteDC(dc)
     ReleaseDC(0, screenDc)
   }
+}
+
+export const isShown = (hwnd: number): boolean => !!IsWindowVisible(hwnd)
+export const foregroundHandle = (): number => Number(GetForegroundWindow())
+
+/** Czy w tym punkcie jest przycisk minimalizacji. Aplikacje z własnym paskiem nie zawsze to mówią, wtedy zgadujemy. */
+export function onMinimizeButton(hwnd: number, x: number, y: number): boolean {
+  const result = outPtr()
+  if (!HitTest(hwnd, 0x84, 0, ((y & 0xffff) << 16) | (x & 0xffff), 2, 30, result)) return false
+  const hit = result.readInt32LE(0)
+  if (hit !== 1) return hit === 8
+  const r = { left: 0, top: 0, right: 0, bottom: 0 }
+  GetWindowRect(hwnd, r)
+  const scale = (GetDpiForWindow(hwnd) || 96) / 96
+  const fromRight = (r.right - x) / scale
+  return fromRight > 88 && fromRight < 156 && (y - r.top) / scale < 44
 }
 
 export const isMinimized = (hwnd: number): boolean => !!IsIconic(hwnd)

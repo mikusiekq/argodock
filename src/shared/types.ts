@@ -122,6 +122,12 @@ export interface NotificationItem {
   time: number
 }
 
+/**
+ * hold: zdjęcie leży dokładnie na oknie, więc można je schować bez mignięcia; minimize: wpada do ikony;
+ * restore: wychodzi z ikony i zostaje na miejscu okna; release: zdjęcie znika.
+ */
+export type GenieStep = 'hold' | 'minimize' | 'restore' | 'release'
+
 /** Zdjęcie okna do animacji. Piksele w kolejności BGRA. */
 export interface GenieShot {
   hwnd: number
@@ -195,7 +201,8 @@ export interface Bridge {
   onTitleBar(cb: (state: TitleBarState) => void): () => void
   titleBar(op: TitleBarOp): void
   onGenieLoad(cb: (shot: GenieShot) => void): () => void
-  onGeniePlay(cb: (play: { hwnd: number; reverse: boolean }) => void): () => void
+  onGeniePlay(cb: (play: { hwnd: number; step: GenieStep }) => void): () => void
+  genieReady(hwnd: number): void
   genieDone(hwnd: number): void
   onDesktop(cb: (state: DesktopState & { displayId: number }) => void): () => void
   /** Czy na tym monitorze jakieś okno zachodzi na miejsce Docka. */

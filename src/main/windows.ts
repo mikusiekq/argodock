@@ -315,7 +315,9 @@ function watchOutside(): void {
 
 export function setKeyboard(p: Panel, on: boolean): void {
   p.window.setFocusable(on)
-  if (on) p.window.focus()
+  if (on) {
+    p.window.focus()
+  }
   else p.window.blur()
   // setFocusable przywraca przycisk na pasku zadań, więc trzeba go znowu ukryć.
   p.window.setSkipTaskbar(true)

@@ -94,17 +94,35 @@ export function Genie(props: Props) {
 
     let shot: GenieShot | null = null
     let frame = 0
+    let fade: Animation | null = null
+    let guard = 0
+    /** Zdjęcie jest na ekranie, w ruchu albo w spoczynku. */
+    let visible = false
 
-    const stop = (): void => {
+    const clear = (): void => {
       cancelAnimationFrame(frame)
+      clearTimeout(guard)
+      fade?.cancel()
+      fade = null
       frame = 0
+    }
+    const stop = (): void => {
+      clear()
       gl.clear(gl.COLOR_BUFFER_BIT)
       el.style.display = 'none'
+      visible = false
       latest.current.busy(false)
+    }
+    const draw = (s: GenieShot, t: number): void => {
+      const icon = latest.current.target(s.app)
+      gl.uniform3f(at('icon'), icon.x, icon.y, icon.width)
+      gl.uniform1f(at('t'), t)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.drawArrays(gl.TRIANGLES, 0, ROWS * COLUMNS * 6)
     }
 
     const offLoad = argo.onGenieLoad((next) => {
-      if (frame) stop()
+      if (visible) stop()
       shot = next
       // Płótno czeka gotowe, żeby pierwsza klatka pojawiła się od razu po kliknięciu.
       const [width, height] = [Math.round(innerWidth * devicePixelRatio), Math.round(innerHeight * devicePixelRatio)]
@@ -116,42 +134,67 @@ export function Genie(props: Props) {
       el.style.display = 'block'
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, next.width, next.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, next.pixels)
     })
-    const offPlay = argo.onGeniePlay(({ hwnd, reverse }) => {
-      if (!shot || shot.hwnd !== hwnd) return reverse ? argo.genieDone(hwnd) : undefined
-      const { rect, crop, app, rounded } = shot
-      cancelAnimationFrame(frame)
+    const offPlay = argo.onGeniePlay(({ hwnd, step }) => {
+      if (!shot || shot.hwnd !== hwnd) {
+        if (step === 'hold') argo.genieReady(hwnd)
+        if (step === 'restore') argo.genieDone(hwnd)
+        return
+      }
+      const s = shot
+      if (step === 'release') {
+        if (!visible) return
+        clear()
+        fade = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: 'forwards' })
+        fade.onfinish = stop
+        return
+      }
+      clear()
+      const { rect, crop, rounded } = s
+      visible = true
+      el.style.display = 'block'
       gl.uniform2f(at('screen'), innerWidth, innerHeight)
       gl.uniform4f(at('box'), rect.x - screenX, rect.y - screenY, rect.width, rect.height)
       gl.uniform4f(at('crop'), crop[0], crop[1], crop[2], crop[3])
       gl.uniform1f(at('radius'), rounded ? 8 : 0)
+      if (step === 'hold') {
+        frame = requestAnimationFrame(() => {
+          draw(s, 0)
+          gl.finish()
+          // Obraz trafia na ekran z opóźnieniem. Liczymy czas, a nie klatki, bo przy 240 Hz dwie klatki to tylko 8 ms.
+          const drawn = performance.now()
+          const wait = (now: number): void => {
+            if (now - drawn < 50) frame = requestAnimationFrame(wait)
+            else argo.genieReady(hwnd)
+          }
+          frame = requestAnimationFrame(wait)
+        })
+        // Zdjęcie nie może zostać na zawsze, gdyby główny proces przestał odpowiadać.
+        guard = window.setTimeout(stop, 4000)
+        return
+      }
       latest.current.busy(true)
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-      const duration = reduced ? 1 : DURATION
+      const reverse = step === 'restore'
+      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : DURATION
       let start = 0
-      const draw = (now: number): void => {
+      const tick = (now: number): void => {
         start ||= now
         const progress = Math.min(1, (now - start) / duration)
-        const icon = latest.current.target(app)
-        gl.uniform3f(at('icon'), icon.x, icon.y, icon.width)
-        gl.uniform1f(at('t'), reverse ? 1 - progress : progress)
-        gl.clear(gl.COLOR_BUFFER_BIT)
-        gl.drawArrays(gl.TRIANGLES, 0, ROWS * COLUMNS * 6)
+        draw(s, reverse ? 1 - progress : progress)
         if (progress < 1) {
-          frame = requestAnimationFrame(draw)
+          frame = requestAnimationFrame(tick)
           return
         }
         if (!reverse) return stop()
-        // Zdjęcie zostaje jeszcze chwilę, aż pod spodem pojawi się prawdziwe okno.
+        // Zdjęcie zostaje, aż główny proces potwierdzi, że pod spodem jest prawdziwe okno.
         argo.genieDone(hwnd)
-        const shown = shot
-        setTimeout(() => shot === shown && stop(), 110)
+        guard = window.setTimeout(stop, 1500)
       }
-      frame = requestAnimationFrame(draw)
+      frame = requestAnimationFrame(tick)
     })
     return () => {
       offLoad()
       offPlay()
-      cancelAnimationFrame(frame)
+      clear()
     }
   }, [])
 

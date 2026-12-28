@@ -25,6 +25,7 @@ const bridge: Bridge = {
   titleBar: (op) => ipcRenderer.send('titlebar', op),
   onGenieLoad: (cb) => on('genie-load', cb),
   onGeniePlay: (cb) => on('genie-play', cb),
+  genieReady: (hwnd) => ipcRenderer.send('genie-ready', hwnd),
   genieDone: (hwnd) => ipcRenderer.send('genie-done', hwnd),
   onDesktop: (cb) => {
     void ipcRenderer.invoke('desktop').then(cb)
