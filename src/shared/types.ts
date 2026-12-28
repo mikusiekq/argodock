@@ -17,6 +17,8 @@ export interface Settings {
   barNetwork: boolean
   barSound: boolean
   barSearch: boolean
+  /** Klawisze głośności pokazują szklany suwak zamiast dymka Windows. */
+  volumeHud: boolean
   clockDate: boolean
   clockSeconds: boolean
   animationSpeed: 'slow' | 'normal' | 'fast'
@@ -226,6 +228,8 @@ export interface Bridge {
   onVisible(cb: (visible: boolean) => void): () => void
   onNotifications(cb: (list: NotificationItem[]) => void): () => void
   onBanner(cb: (item: NotificationItem) => void): () => void
+  /** Zmieniono głośność klawiszem. */
+  onVolume(cb: () => void): () => void
   onTitleBar(cb: (state: TitleBarState) => void): () => void
   titleBar(op: TitleBarOp): void
   onGenieLoad(cb: (shot: GenieShot) => void): () => void

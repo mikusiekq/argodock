@@ -1,11 +1,11 @@
 /**
- * Nasłuch klawisza Windows. Działa w osobnym wątku, bo system czeka na odpowiedź przy każdym naciśnięciu klawisza,
+ * Nasłuch klawisza Windows i klawiszy głośności. Działa w osobnym wątku, bo system czeka na odpowiedź przy każdym naciśnięciu klawisza,
  * więc praca głównego procesu nie może opóźniać pisania.
  */
 import { parentPort, workerData } from 'node:worker_threads'
 import koffi from 'koffi'
 
-/** [0] czy przejmować klawisz, [1] czy zakończyć wątek */
+/** [0] czy przejmować klawisz Windows, [1] czy zakończyć wątek, [2] czy przejmować głośność */
 const flags = new Int32Array(workerData as SharedArrayBuffer)
 
 const user32 = koffi.load('user32.dll')
@@ -18,6 +18,7 @@ const CallNextHookEx = user32.func('__stdcall', 'CallNextHookEx', 'intptr', ['in
 const MsgWait = user32.func('__stdcall', 'MsgWaitForMultipleObjects', 'uint32', ['uint32', 'void *', 'int', 'uint32', 'uint32'])
 const PeekMessage = user32.func('__stdcall', 'PeekMessageW', 'int', ['void *', 'intptr', 'uint32', 'uint32', 'uint32'])
 const keybdEvent = user32.func('__stdcall', 'keybd_event', 'void', ['uint8', 'uint8', 'uint32', 'uintptr'])
+const GetAsyncKeyState = user32.func('__stdcall', 'GetAsyncKeyState', 'int16', ['int'])
 const GetModuleHandle = kernel32.func('__stdcall', 'GetModuleHandleW', 'intptr', ['str16'])
 
 const MASK = 0xe8
@@ -48,11 +49,31 @@ function key(vk: number, down: boolean, time: number): void {
   alone = false
 }
 
+const VOLUME = { 0xad: 'mute', 0xae: 'down', 0xaf: 'up' } as Record<number, 'mute' | 'down' | 'up'>
+/** Klawisz głośności, którego wciśnięcie przejęliśmy. Jego puszczenie też nie może trafić do Windows. */
+const taken = new Set<number>()
+
+/** Zwraca true, gdy klawisz ma nie dotrzeć do Windows: wtedy system nie pokaże własnego dymka. */
+function volumeKey(vk: number, down: boolean): boolean {
+  if (!VOLUME[vk]) return false
+  if (!down) return taken.delete(vk)
+  if (!Atomics.load(flags, 2)) return false
+  // Przytrzymane wyciszenie nie może migać, a głośność ma się zmieniać dalej.
+  if (vk !== 0xad || !taken.has(vk)) {
+    const fine = GetAsyncKeyState(0x10) < 0 && GetAsyncKeyState(0x12) < 0
+    parentPort!.postMessage({ volume: VOLUME[vk], fine })
+  }
+  taken.add(vk)
+  return true
+}
+
 const callback = koffi.register((code: number, message: number | bigint, data: unknown): number | bigint => {
   if (code === 0) {
     const { vkCode, time } = koffi.decode(data, KEY) as { vkCode: number; time: number }
     const type = Number(message)
-    key(vkCode, type === 0x100 || type === 0x104, time)
+    const down = type === 0x100 || type === 0x104
+    key(vkCode, down, time)
+    if (volumeKey(vkCode, down)) return 1
   }
   return CallNextHookEx(0, code, message, data) as number | bigint
 }, koffi.pointer(HookProc))

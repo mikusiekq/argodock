@@ -21,6 +21,7 @@ const bridge: Bridge = {
     return on('notifications', cb)
   },
   onBanner: (cb) => on('banner', cb),
+  onVolume: (cb) => on('volume', cb),
   onTitleBar: (cb) => on('titlebar', cb),
   titleBar: (op) => ipcRenderer.send('titlebar', op),
   onGenieLoad: (cb) => on('genie-load', cb),

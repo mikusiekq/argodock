@@ -1,6 +1,6 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import type { AppState } from '../../shared/types'
-import { Glass, material } from '../glass/Glass'
+import { Glass, material, useGlassRenderer } from '../glass/Glass'
 import { argo } from '../ui/hooks'
 import { Slider } from '../ui/Slider'
 import { NotificationList } from './Notifications'
@@ -52,6 +52,54 @@ export function ControlCenter({ state, online, compact, style, close }: {
         </div>
       )}
       {compact && <button className="menu-item" onClick={go('sound')}>Ustawienia dźwięku…</button>}
+    </Glass>
+  )
+}
+
+/** Wskaźnik po naciśnięciu klawisza głośności. Znika sam, a kursor go zatrzymuje, żeby dało się przesunąć suwak. */
+export function VolumeHud({ state }: { state: AppState }) {
+  const [shown, setShown] = useState(0)
+  const [hover, setHover] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const renderer = useGlassRenderer()
+  useEffect(() => argo.onVolume(() => {
+    setLeaving(false)
+    setShown((n) => n + 1)
+  }), [])
+  useEffect(() => {
+    if (!shown || hover || leaving) return
+    const timer = setTimeout(() => setLeaving(true), 1500)
+    return () => clearTimeout(timer)
+  }, [shown, hover, leaving])
+  useEffect(() => {
+    if (!shown) return
+    renderer?.animate(450)
+    if (!leaving) return
+    const timer = setTimeout(() => {
+      setShown(0)
+      setLeaving(false)
+      setHover(false)
+    }, 220)
+    return () => clearTimeout(timer)
+  }, [leaving, !shown])
+
+  const { volume } = state
+  if (!shown || !volume) return null
+  const level = volume.muted ? 0 : volume.level
+  return (
+    <Glass
+      glass={{ ...material('menu', state.dark), radius: 24 }}
+      className={`volume-hud${leaving ? ' leaving' : ''}`}
+      data-hit
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      <b>Dźwięk</b>
+      <div role="status" aria-label={volume.muted ? 'Wyciszono' : `Głośność ${Math.round(level * 100)}%`}>
+        <Speaker level={0.1} muted={volume.muted} size={17} />
+        <Slider label="Głośność" min={0} max={1} value={level} onChange={(v) => argo.act({ type: 'volume', level: v })} />
+        <Speaker level={1} size={19} />
+      </div>
     </Glass>
   )
 }

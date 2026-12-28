@@ -14,7 +14,7 @@ import * as bars from './titlebars'
 import { checkUpdate, installUpdate, startUpdater, updateState } from './updater'
 import * as panels from './windows'
 import * as win32 from './win32'
-import { captureWinKey, startWinKey, stopWinKey } from './winkey'
+import { captureVolumeKeys, captureWinKey, startWinKey, stopWinKey, type VolumeKey } from './winkey'
 
 // Drugie uruchomienie tylko przekazuje polecenie pierwszemu. Wychodzi od razu, bez sprzątania po pasku zadań.
 if (!app.requestSingleInstanceLock() || process.argv.includes('--quit')) app.exit()
@@ -117,6 +117,7 @@ function poll(): void {
   panels.updateCovered(windows, items)
   bars.syncTitleBars(windows, config.settings.titleBars, nativeTheme.shouldUseDarkColors)
   captureWinKey(config.settings.winKey && panels.canSummon())
+  captureVolumeKeys(config.settings.volumeHud && volume !== null && panels.canShowVolume())
   if (config.settings.hideTaskbar) win32.showTaskbars(false)
   if (config.settings.desktopIcons) win32.showNativeDesktopIcons(false)
   publish()
@@ -139,6 +140,22 @@ function slowPoll(): void {
     trashFull = count > 0
     publish()
   })
+}
+
+/** Szesnaście kroków od ciszy do pełnej głośności, tak jak na klawiaturze Maca. */
+function volumeKey({ volume: key, fine }: VolumeKey): void {
+  const now = win32.getVolume()
+  if (!now) return
+  if (key === 'mute') win32.setMuted(!now.muted)
+  else {
+    const steps = fine ? 64 : 16
+    // Karta dźwiękowa zaokrągla poziom, stąd mały zapas przy szukaniu sąsiedniego kroku.
+    const step = key === 'up' ? Math.floor(now.level * steps + 0.1) + 1 : Math.ceil(now.level * steps - 0.1) - 1
+    win32.setVolume(step / steps)
+  }
+  volume = win32.getVolume()
+  publish()
+  panels.showVolume()
 }
 
 /** Przejmuje albo oddaje systemowy pasek zadań. */
@@ -190,7 +207,7 @@ async function start(): Promise<void> {
   timers.push(startUpdater(publish, announceUpdate))
 
   timers.push(setInterval(watchForeground, 40))
-  startWinKey(panels.summonAtCursor)
+  startWinKey(panels.summonAtCursor, volumeKey)
 
   genie.startGenie((hwnd) => running.find((a) => a.windows.some((w) => w.hwnd === hwnd))?.id)
 

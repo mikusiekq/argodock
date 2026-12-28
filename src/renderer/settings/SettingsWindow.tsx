@@ -183,6 +183,9 @@ export function SettingsWindow({ state }: { state: AppState }) {
           {toggle('clockSeconds', 'Sekundy na zegarze')}
         </section>
         <section className="card">
+          {toggle('volumeHud', 'Zmiana głośności jak w macOS', 'Klawisze głośności pokazują szklany suwak zamiast dymka Windows. Z Shift i Alt krok jest mniejszy.')}
+        </section>
+        <section className="card">
           {toggle('barMenus', 'Menu aplikacji', 'Plik, Edycja, Widok i pozostałe. Wyłączone: zostaje jabłko i nazwa aplikacji.')}
           {toggle('barNetwork', 'Ikona sieci')}
           {toggle('barSound', 'Ikona dźwięku')}

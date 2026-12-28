@@ -5,7 +5,7 @@ import { argo, useNow, usePopup } from '../ui/hooks'
 import { MenuList, type MenuEntry } from '../ui/Menu'
 import { AppleLogo, Battery, Speaker, Symbol, Wifi } from '../ui/symbols'
 import { Banners } from './Notifications'
-import { CalendarPanel, ControlCenter } from './panels'
+import { CalendarPanel, ControlCenter, VolumeHud } from './panels'
 
 const CTRL = 0x11
 const SHIFT = 0x10
@@ -217,6 +217,7 @@ export function TopBar({ state }: { state: AppState }) {
         </div>
       </Glass>
 
+      {!open && <VolumeHud state={state} />}
       <Banners dark={state.dark} paused={open === 'calendar'} seconds={settings.bannerTime} content={settings.bannerContent} />
 
       {current && (

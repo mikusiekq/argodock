@@ -63,6 +63,19 @@
 
 /* powiadomienia */
 
+/* głośność z klawiatury */
+.volume-hud {
+  position: fixed; top: 38px; right: 12px; width: 300px; padding: 11px 16px 14px; box-shadow: var(--shadow);
+  transform-origin: 80% 0; animation: hud-in 0.28s cubic-bezier(0.2, 1.1, 0.36, 1); transition: opacity 0.2s, scale 0.2s;
+}
+.volume-hud.leaving { opacity: 0; scale: 0.94; }
+.volume-hud b { display: block; margin-bottom: 7px; font-weight: 640; }
+.volume-hud > div { display: flex; align-items: center; gap: 9px; }
+.volume-hud > div > svg { flex: none; }
+.volume-hud .slider { flex: 1; }
+.volume-hud + .banners { top: 126px; }
+@keyframes hud-in { from { opacity: 0; scale: 0.9; } }
+
 .banners { position: fixed; top: 40px; right: 12px; display: grid; gap: 10px; width: 356px; }
 .note { position: relative; min-width: 0; display: flex; align-items: center; gap: 11px; min-height: 66px; padding: 11px 14px 11px 11px; text-align: left; }
 .banner { box-shadow: var(--shadow); animation: slide-in 0.5s cubic-bezier(0.2, 1.08, 0.36, 1); transition: translate 0.28s, opacity 0.28s; }

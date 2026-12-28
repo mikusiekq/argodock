@@ -33,6 +33,7 @@ const defaults: Stored = {
     barNetwork: true,
     barSound: true,
     barSearch: true,
+    volumeHud: true,
     clockDate: true,
     clockSeconds: false,
     animationSpeed: 'normal',

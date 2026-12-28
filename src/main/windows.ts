@@ -338,6 +338,15 @@ function dockAtCursor(): Panel | undefined {
   return dock?.hidden ? undefined : dock
 }
 export const canSummon = (): boolean => !!dockAtCursor()
+/** Pasek menu na monitorze z kursorem. W aplikacji pełnoekranowej jest schowany i wtedy klawisze głośności zostają w Windows. */
+const barAtCursor = (): Panel | undefined => {
+  const bars = panels.filter((p) => p.kind === 'topbar' && !p.window.isDestroyed())
+  const { id } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+  const bar = bars.find((p) => p.displayId === id) ?? bars[0]
+  return bar?.hidden ? undefined : bar
+}
+export const canShowVolume = (): boolean => !!barAtCursor()
+export const showVolume = (): void => barAtCursor()?.window.webContents.send('volume')
 export const summonAtCursor = (): void => dockAtCursor()?.window.webContents.send('summon')
 
 // ---------------------------------------------------------------- źródło obrazu dla szkła

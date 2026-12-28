@@ -720,6 +720,10 @@ export function getVolume(): Volume | null {
   })
 }
 
+export function setMuted(muted: boolean): void {
+  withEndpoint(undefined, (v) => void com(v, 14, P_SETMUTE, muted ? 1 : 0, 0))
+}
+
 export function setVolume(level: number): void {
   withEndpoint(undefined, (v) => {
     com(v, 7, P_SETVOL, Math.min(1, Math.max(0, level)), 0)

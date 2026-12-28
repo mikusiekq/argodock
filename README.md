@@ -73,6 +73,7 @@ Icons grow under the cursor and the ones next to them move along. Drag to reorde
         <li><b>Notifications</b> as glass banners, collected under the clock next to a calendar</li>
         <li><b>Do Not Disturb</b> when you need some quiet</li>
         <li><b>Menu bar</b> with the active app, volume, battery and network</li>
+        <li><b>Volume keys</b> show a glass slider instead of the Windows flyout</li>
         <li><b>Live glass</b> that bends whatever is behind it</li>
         <li><b>Desktop icons</b> arranged like on a Mac</li>
         <li><b>Multiple displays</b></li>
