@@ -317,6 +317,8 @@ export function setKeyboard(p: Panel, on: boolean): void {
   p.window.setFocusable(on)
   if (on) {
     p.window.focus()
+    // Po klawiszu Windows fokus ma inna aplikacja i samo focus() nie wystarcza, żeby go przejąć.
+    win32.activateWindow(handle(p.window))
   }
   else p.window.blur()
   // setFocusable przywraca przycisk na pasku zadań, więc trzeba go znowu ukryć.
@@ -327,6 +329,16 @@ export function summon(kind: Kind, sender: WebContents): void {
   const displayId = panelFor(sender)?.displayId ?? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id
   panels.find((p) => p.kind === kind && p.displayId === displayId && !p.window.isDestroyed())?.window.webContents.send('summon')
 }
+
+/** Dock pod kursorem, a gdy go tam nie ma albo jest schowany przez pełny ekran, żaden. */
+function dockAtCursor(): Panel | undefined {
+  const docks = panels.filter((p) => p.kind === 'dock' && !p.window.isDestroyed())
+  const { id } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
+  const dock = docks.find((p) => p.displayId === id) ?? docks[0]
+  return dock?.hidden ? undefined : dock
+}
+export const canSummon = (): boolean => !!dockAtCursor()
+export const summonAtCursor = (): void => dockAtCursor()?.window.webContents.send('summon')
 
 // ---------------------------------------------------------------- źródło obrazu dla szkła
 

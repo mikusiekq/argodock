@@ -76,6 +76,7 @@ Icons grow under the cursor and the ones next to them move along. Drag to reorde
         <li><b>Live glass</b> that bends whatever is behind it</li>
         <li><b>Desktop icons</b> arranged like on a Mac</li>
         <li><b>Multiple displays</b></li>
+        <li><b>Windows key</b> opens the app launcher instead of the Start menu, while shortcuts like Win+E keep working</li>
         <li><b>Automatic updates</b> from GitHub Releases, installed at startup or announced with a notification</li>
         <li><b>Its own installer</b> that also updates and uninstalls</li>
       </ul>

@@ -20,6 +20,8 @@ export interface Settings {
   barBackground: boolean
   liveGlass: boolean
   openAtLogin: boolean
+  /** Klawisz Windows otwiera panel aplikacji zamiast menu Start. */
+  winKey: boolean
   /** Sprawdzanie i instalowanie nowych wersji bez pytania. */
   autoUpdate: boolean
 }

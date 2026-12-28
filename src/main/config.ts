@@ -35,6 +35,7 @@ const defaults: Stored = {
     barBackground: true,
     liveGlass: false,
     openAtLogin: false,
+    winKey: true,
     autoUpdate: true
   },
   pinned: null,

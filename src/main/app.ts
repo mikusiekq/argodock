@@ -14,6 +14,7 @@ import * as bars from './titlebars'
 import { checkUpdate, installUpdate, startUpdater, updateState } from './updater'
 import * as panels from './windows'
 import * as win32 from './win32'
+import { captureWinKey, startWinKey, stopWinKey } from './winkey'
 
 // Drugie uruchomienie tylko przekazuje polecenie pierwszemu. Wychodzi od razu, bez sprzątania po pasku zadań.
 if (!app.requestSingleInstanceLock() || process.argv.includes('--quit')) app.exit()
@@ -115,6 +116,7 @@ function poll(): void {
   const items = new Set([...(config.pinned ?? []), ...running].map((a) => a.id)).size + 4
   panels.updateCovered(windows, items)
   bars.syncTitleBars(windows, config.settings.titleBars, nativeTheme.shouldUseDarkColors)
+  captureWinKey(config.settings.winKey && panels.canSummon())
   if (config.settings.hideTaskbar) win32.showTaskbars(false)
   if (config.settings.desktopIcons) win32.showNativeDesktopIcons(false)
   publish()
@@ -187,6 +189,7 @@ async function start(): Promise<void> {
   timers.push(startUpdater(publish, announceUpdate))
 
   timers.push(setInterval(watchForeground, 40))
+  startWinKey(panels.summonAtCursor)
 
   genie.startGenie((hwnd) => running.find((a) => a.windows.some((w) => w.hwnd === hwnd))?.id)
 
@@ -205,6 +208,7 @@ async function start(): Promise<void> {
 // Bez tego awaria zostawiłaby użytkownika bez paska zadań.
 process.on('uncaughtException', (error) => {
   console.error(error)
+  stopWinKey()
   genie.stopGenie()
   win32.showNativeDesktopIcons(true)
   win32.muteToasts(false)
@@ -223,6 +227,7 @@ app.on('will-quit', (event) => {
   quitting = true
   event.preventDefault()
   timers.forEach(clearInterval)
+  stopWinKey()
   genie.stopGenie()
   panels.releaseAll()
   win32.showNativeDesktopIcons(true)

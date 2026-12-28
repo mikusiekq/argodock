@@ -71,6 +71,7 @@ export function SettingsWindow({ state }: { state: AppState }) {
         )}
         <section className="card">
           {toggle('hideTaskbar', 'Ukryj pasek zadań Windows')}
+          {toggle('winKey', 'Klawisz Windows otwiera aplikacje', 'Zamiast menu Start. Skróty takie jak Win+E działają bez zmian.')}
           {toggle('openAtLogin', 'Otwieraj przy logowaniu')}
         </section>
         <section className="card">
