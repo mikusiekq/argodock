@@ -29,20 +29,20 @@ function Content({ item }: { item: NotificationItem }) {
 }
 
 /** Banery w prawym górnym rogu. Znikają po kilku sekundach, kursor je zatrzymuje, przesunięcie w prawo odrzuca. */
-export function Banners({ dark, paused }: { dark: boolean; paused: boolean }) {
+export function Banners({ dark, paused, seconds, content }: { dark: boolean; paused: boolean; seconds: number; content: boolean }) {
   const [items, setItems] = useState<NotificationItem[]>([])
   useEffect(() => argo.onBanner((item) => setItems((list) => [item, ...list.filter((n) => n.id !== item.id)].slice(0, 3))), [])
   if (paused) return null
   return (
     <div className="banners">
       {items.map((item) => (
-        <Banner key={item.id} item={item} dark={dark} done={() => setItems((list) => list.filter((n) => n.id !== item.id))} />
+        <Banner key={item.id} item={content ? item : { ...item, title: item.app, body: 'Nowe powiadomienie', image: undefined }} dark={dark} seconds={seconds} done={() => setItems((list) => list.filter((n) => n.id !== item.id))} />
       ))}
     </div>
   )
 }
 
-function Banner({ item, dark, done }: { item: NotificationItem; dark: boolean; done: () => void }) {
+function Banner({ item, dark, seconds, done }: { item: NotificationItem; dark: boolean; seconds: number; done: () => void }) {
   const renderer = useGlassRenderer()
   const box = useRef<HTMLDivElement>(null)
   const [leaving, setLeaving] = useState(false)
@@ -51,7 +51,7 @@ function Banner({ item, dark, done }: { item: NotificationItem; dark: boolean; d
 
   useEffect(() => {
     if (hover || leaving) return
-    const timer = setTimeout(() => setLeaving(true), 5500)
+    const timer = setTimeout(() => setLeaving(true), seconds * 1000)
     return () => clearTimeout(timer)
   }, [hover, leaving])
   useEffect(() => {

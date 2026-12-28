@@ -106,7 +106,7 @@ export async function minimize(hwnd: number): Promise<void> {
   win32.minimizeWindow(hwnd)
   moved()
   if (animated) play(hwnd, 'minimize')
-  busyUntil = animated ? Date.now() + 600 : 0
+  busyUntil = animated ? Date.now() + 900 : 0
 }
 
 export function activate(hwnd: number): void {
@@ -166,7 +166,7 @@ function watch(): void {
     armed = 0
     held = null
     quietUntil = Date.now() + 300
-    busyUntil = Date.now() + 600
+    busyUntil = Date.now() + 900
     return
   }
   const c = screen.dipToScreenPoint(screen.getCursorScreenPoint())

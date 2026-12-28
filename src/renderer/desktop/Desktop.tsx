@@ -14,29 +14,32 @@ interface Spot {
   y: number
 }
 
-/** Układa od prawego górnego rogu w dół, potem kolejna kolumna w lewo, jak macOS. */
-function layout(items: DesktopItem[], state: DesktopState, width: number, height: number): Map<string, Spot> {
+/** Układa od górnego rogu w dół, potem kolejna kolumna. Domyślnie od prawej, jak macOS. */
+function layout(items: DesktopItem[], state: DesktopState, width: number, height: number, scale: number, side: 'left' | 'right'): Map<string, Spot> {
+  const cellW = CELL_W * scale
+  const cellH = CELL_H * scale
   const spots = new Map<string, Spot>()
-  const rows = Math.max(1, Math.floor((height - TOP - 100) / CELL_H))
+  const rows = Math.max(1, Math.floor((height - TOP - 100) / cellH))
   const taken: Spot[] = []
   for (const { path } of items) {
     const p = state.places[path]
     if (p.x === undefined || p.y === undefined) continue
-    const spot = { x: Math.max(0, Math.min(width - CELL_W, p.x)), y: Math.max(TOP, Math.min(height - CELL_H, p.y)) }
+    const spot = { x: Math.max(0, Math.min(width - cellW, p.x)), y: Math.max(TOP, Math.min(height - cellH, p.y)) }
     spots.set(path, spot)
     taken.push(spot)
   }
   // Przy bardzo wielu plikach kolumny zachodzą na siebie, zamiast uciekać poza ekran.
   const columns = Math.ceil(items.length / rows)
-  const stepX = Math.min(CELL_W, (width - SIDE * 2 - CELL_W) / Math.max(1, columns - 1))
+  const stepX = Math.min(cellW, (width - SIDE * 2 - cellW) / Math.max(1, columns - 1))
   let slot = 0
   for (const { path } of items) {
     if (spots.has(path)) continue
     let spot: Spot
     do {
-      spot = { x: width - SIDE - CELL_W - stepX * Math.floor(slot / rows), y: TOP + (slot % rows) * CELL_H }
+      const column = stepX * Math.floor(slot / rows)
+      spot = { x: side === 'left' ? SIDE + column : width - SIDE - cellW - column, y: TOP + (slot % rows) * cellH }
       slot++
-    } while (taken.some((t) => Math.abs(t.x - spot.x) < stepX * 0.7 && Math.abs(t.y - spot.y) < CELL_H * 0.7))
+    } while (taken.some((t) => Math.abs(t.x - spot.x) < stepX * 0.7 && Math.abs(t.y - spot.y) < cellH * 0.7))
     spots.set(path, spot)
   }
   return spots
@@ -63,8 +66,9 @@ export function Desktop({ state }: { state: AppState }) {
   })
 
   if (!desktop) return null
+  const scale = state.settings.desktopIconSize / 70
   const items = desktop.items.filter((i) => desktop.places[i.path]?.display === desktop.displayId)
-  const spots = layout(items, desktop, size.width, size.height)
+  const spots = layout(items, desktop, size.width, size.height, scale, state.settings.desktopSide)
 
   const startDrag = (item: DesktopItem, e: React.PointerEvent): void => {
     setMenu(null)
@@ -125,7 +129,7 @@ export function Desktop({ state }: { state: AppState }) {
           <button
             key={item.path}
             className={`desk-item${selected === item.path ? ' selected' : ''}${moving ? ' moving' : ''}`}
-            style={{ translate: `${spot.x}px ${spot.y}px`, width: CELL_W, height: CELL_H }}
+            style={{ zoom: scale, translate: `${spot.x / scale}px ${spot.y / scale}px`, width: CELL_W, height: CELL_H }}
             title={item.name}
             data-hit
             data-popup

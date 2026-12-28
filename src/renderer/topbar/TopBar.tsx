@@ -140,7 +140,8 @@ export function TopBar({ state }: { state: AppState }) {
   const [online, setOnline] = useState(navigator.onLine)
   const bar = useRef<HTMLDivElement>(null)
   const renderer = useGlassRenderer()
-  const now = useNow()
+  const { settings } = state
+  const now = useNow(settings.clockSeconds)
   const close = (): void => setOpen(null)
   usePopup(open !== null, close)
 
@@ -161,7 +162,7 @@ export function TopBar({ state }: { state: AppState }) {
     renderer.measure()
   }, [renderer])
 
-  const list = menus(state)
+  const list = menus(state).filter((m) => settings.barMenus || m.id === 'apple' || m.id === 'app')
   const current = list.find((m) => m.id === open)
 
   const toggle = (id: string, el: Element): void => {
@@ -186,7 +187,7 @@ export function TopBar({ state }: { state: AppState }) {
   const glass = material('bar', lightText)
   if (!state.settings.barBackground) Object.assign(glass, { blur: 0, edge: 0.01, bend: 0, rim: 0, tint: [0, 0, 0, 0] })
   const day = now.toLocaleDateString('pl', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
-  const time = now.toLocaleTimeString('pl', { hour: '2-digit', minute: '2-digit' })
+  const time = now.toLocaleTimeString('pl', { hour: '2-digit', minute: '2-digit', second: settings.clockSeconds ? '2-digit' : undefined })
   const right = { right: Math.max(8, Math.min(anchor.right, innerWidth - 340)) }
 
   return (
@@ -200,19 +201,23 @@ export function TopBar({ state }: { state: AppState }) {
               <Battery {...state.battery} />
             </button>
           )}
-          <button className="bar-item" aria-label={online ? 'Sieć: połączono' : 'Sieć: brak połączenia'} onClick={system('network')}>
-            <Wifi off={!online} />
-          </button>
-          {state.volume && title('sound', 'Dźwięk', <Speaker {...state.volume} />)}
-          <button className="bar-item" aria-label="Szukaj aplikacji" onClick={() => argo.act({ type: 'launcher' })}>
-            <Symbol name="search" size={16} />
-          </button>
+          {settings.barNetwork && (
+            <button className="bar-item" aria-label={online ? 'Sieć: połączono' : 'Sieć: brak połączenia'} onClick={system('network')}>
+              <Wifi off={!online} />
+            </button>
+          )}
+          {settings.barSound && state.volume && title('sound', 'Dźwięk', <Speaker {...state.volume} />)}
+          {settings.barSearch && (
+            <button className="bar-item" aria-label="Szukaj aplikacji" onClick={() => argo.act({ type: 'launcher' })}>
+              <Symbol name="search" size={16} />
+            </button>
+          )}
           {title('control', 'Centrum sterowania', <Symbol name="sliders" size={17} />)}
-          {title('calendar', 'Powiadomienia i kalendarz', <><span>{day}</span><span className="tabular">{time}</span></>, 'clock')}
+          {title('calendar', 'Powiadomienia i kalendarz', <>{settings.clockDate && <span>{day}</span>}<span className="tabular">{time}</span></>, 'clock')}
         </div>
       </Glass>
 
-      <Banners dark={state.dark} paused={open === 'calendar'} />
+      <Banners dark={state.dark} paused={open === 'calendar'} seconds={settings.bannerTime} content={settings.bannerContent} />
 
       {current && (
         <Glass

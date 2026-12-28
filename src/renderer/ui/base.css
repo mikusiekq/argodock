@@ -1,7 +1,7 @@
 @import '@fontsource-variable/inter/opsz.css';
 
 :root {
-  --accent: #0a7aff;
+  --accent: var(--accent-user, #0a7aff);
   --text: rgb(0 0 0 / 0.86);
   --text-soft: rgb(0 0 0 / 0.55);
   --fill: rgb(0 0 0 / 0.07);

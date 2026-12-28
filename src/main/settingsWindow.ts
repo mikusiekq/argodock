@@ -6,7 +6,7 @@ import * as win32 from './win32'
 import { displayFor } from './windows'
 
 const WIDTH = 880
-const HEIGHT = 590
+const HEIGHT = 660
 
 let window: BrowserWindow | null = null
 

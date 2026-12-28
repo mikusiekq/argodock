@@ -1,4 +1,30 @@
 export interface Settings {
+  theme: 'system' | 'light' | 'dark'
+  /** Kolor zaznaczeń w menu, na biurku i w panelach. */
+  accent: string
+  /** Krycie szkła: 0 to samo załamanie światła, 0.5 wygląd domyślny, 1 prawie pełne tło. */
+  glassDensity: number
+  /** Otwarte aplikacje, których nie przypięto do Docka. */
+  dockRunning: boolean
+  dockDots: boolean
+  dockLabels: boolean
+  dockBounce: boolean
+  dockDownloads: boolean
+  dockTrash: boolean
+  /** Kliknięcie ikony aplikacji, która jest na wierzchu, chowa jej okna. */
+  clickMinimizes: boolean
+  barMenus: boolean
+  barNetwork: boolean
+  barSound: boolean
+  barSearch: boolean
+  clockDate: boolean
+  clockSeconds: boolean
+  animationSpeed: 'slow' | 'normal' | 'fast'
+  /** Ile sekund baner zostaje na ekranie. */
+  bannerTime: number
+  bannerContent: boolean
+  desktopIconSize: number
+  desktopSide: 'left' | 'right'
   iconSize: number
   magnify: boolean
   /** Maksymalny rozmiar ikony pod kursorem, w pikselach. */
@@ -106,7 +132,7 @@ export type Action =
   | { type: 'addPaths'; paths: string[]; index: number }
   | { type: 'pickApp' }
   | { type: 'launcher' }
-  | { type: 'openSettings' }
+  | { type: 'openSettings' | 'settingsReset' }
   | { type: 'desktopOpen' | 'desktopReveal' | 'desktopNextDisplay'; path: string }
   | { type: 'desktopPlace'; path: string; x: number; y: number }
   | { type: 'desktopArrange' }

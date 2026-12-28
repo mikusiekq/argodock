@@ -31,16 +31,17 @@ function buildItems(state: AppState, order: string[] | null, launching: DockApp[
     ? [...state.pinned].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
     : state.pinned
   const loose = [...state.running, ...launching.filter((l) => !state.running.some((r) => r.id === l.id))]
-  const extra = loose.filter((r) => r.id !== FINDER && !state.pinned.some((p) => p.id === r.id))
+  const { dockRunning, dockDownloads, dockTrash } = state.settings
+  const extra = !dockRunning ? [] : loose.filter((r) => r.id !== FINDER && !state.pinned.some((p) => p.id === r.id))
   const app = (a: DockApp, pinned: boolean): Item => ({ ...a, kind: 'app', pinned })
   return [
     app({ id: FINDER, name: 'Finder' }, false),
     app({ id: LAUNCHER, name: 'Aplikacje' }, false),
     ...pins.map((p) => app(p, true)),
     ...(extra.length ? [separator('sep-running'), ...extra.map((r) => app(r, false))] : []),
-    separator('sep-end'),
-    app({ id: DOWNLOADS, name: 'Pobrane' }, false),
-    app({ id: TRASH, name: 'Kosz' }, false)
+    ...(dockDownloads || dockTrash ? [separator('sep-end')] : []),
+    ...(dockDownloads ? [app({ id: DOWNLOADS, name: 'Pobrane' }, false)] : []),
+    ...(dockTrash ? [app({ id: TRASH, name: 'Kosz' }, false)] : [])
   ]
 }
 
@@ -70,7 +71,7 @@ export function Dock({ state }: { state: AppState }) {
   const [order, setOrder] = useState<string[] | null>(null)
   /** Uruchamiane aplikacje spoza Docka: ich ikona skacze, zanim pojawi się okno. */
   const [launching, setLaunching] = useState<DockApp[]>([])
-  const items = useMemo(() => buildItems(state, order, launching), [state.pinned, state.running, order, launching])
+  const items = useMemo(() => buildItems(state, order, launching), [state.pinned, state.running, state.settings, order, launching])
   const [shown, setShown] = useState(items)
   const [hovered, setHovered] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ id: string; x: number } | null>(null)
@@ -467,7 +468,7 @@ export function Dock({ state }: { state: AppState }) {
 
   return (
     <div className="dock" onDragOver={onDragOver} onDrop={onDrop}>
-      <Genie target={iconSpot} busy={(on) => { receiving.current = on; loop.current.last = 0; wake() }} />
+      <Genie duration={{ slow: 850, normal: 520, fast: 280 }[settings.animationSpeed]} target={iconSpot} busy={(on) => { receiving.current = on; loop.current.last = 0; wake() }} />
       <Glass
         glass={dockGlass} ref={pill} className="dock-pill" data-hit
         onContextMenu={(e) => openMenu('dock', e.clientX)}
@@ -495,14 +496,14 @@ export function Dock({ state }: { state: AppState }) {
             onClick={() => click(item)}
             onContextMenu={() => openMenu(item.id, (motions.current.get(item.id)?.left ?? 0) + size / 2)}
           >
-            <span className={bouncing.has(item.id) ? 'icon bounce' : 'icon'}>
+            <span className={settings.dockBounce && bouncing.has(item.id) ? 'icon bounce' : 'icon'}>
               <AppIcon id={item.id} trashFull={state.trashFull} />
             </span>
-            {running && <i className="dot" style={{ '--drop': `${padBottom * 0.66}px` } as React.CSSProperties} />}
+            {running && settings.dockDots && <i className="dot" style={{ '--drop': `${padBottom * 0.66}px` } as React.CSSProperties} />}
           </button>
         )
       })}
-      {labelText && !menu && !launcher && !dragging && (
+      {labelText && settings.dockLabels && !menu && !launcher && !dragging && (
         <Glass glass={material('label', state.dark)} ref={label} className="dock-label">{labelText}</Glass>
       )}
       {dragging?.out && (

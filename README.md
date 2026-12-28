@@ -59,7 +59,7 @@ Icons grow under the cursor and the ones next to them move along. Drag to reorde
     <td width="60%"><img src="docs/settings.webp" alt="The purple settings window, open on the Dock tab"></td>
     <td>
       <h3>Settings for all of it</h3>
-      Dock size, magnification, hiding, live glass, title bars, desktop icons. Turn off the parts you do not want.
+      Light or dark look, accent color, glass density, Dock size and contents, clock, menu bar icons, banners, animation speed, desktop icons. Turn off the parts you do not want.
     </td>
   </tr>
 </table>

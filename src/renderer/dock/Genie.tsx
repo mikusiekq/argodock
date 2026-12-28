@@ -4,7 +4,6 @@ import { argo } from '../ui/hooks'
 
 const ROWS = 72
 const COLUMNS = 10
-const DURATION = 520
 
 const VERTEX = `
 attribute vec2 a;
@@ -45,6 +44,8 @@ void main() {
 }`
 
 interface Props {
+  /** Czas animacji w milisekundach. */
+  duration: number
   /** Środek i szerokość ikony aplikacji w Docku. */
   target: (app: string) => { x: number; y: number; width: number }
   /** Dock ma być widoczny, dopóki okno do niego wpada. */
@@ -174,7 +175,7 @@ export function Genie(props: Props) {
       }
       latest.current.busy(true)
       const reverse = step === 'restore'
-      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : DURATION
+      const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : latest.current.duration
       let start = 0
       const tick = (now: number): void => {
         start ||= now

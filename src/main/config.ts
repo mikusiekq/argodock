@@ -19,6 +19,27 @@ interface Stored {
 
 const defaults: Stored = {
   settings: {
+    theme: 'system',
+    accent: '#0a7aff',
+    glassDensity: 0.5,
+    dockRunning: true,
+    dockDots: true,
+    dockLabels: true,
+    dockBounce: true,
+    dockDownloads: true,
+    dockTrash: true,
+    clickMinimizes: true,
+    barMenus: true,
+    barNetwork: true,
+    barSound: true,
+    barSearch: true,
+    clockDate: true,
+    clockSeconds: false,
+    animationSpeed: 'normal',
+    bannerTime: 5,
+    bannerContent: true,
+    desktopIconSize: 70,
+    desktopSide: 'right',
     iconSize: 54,
     magnify: true,
     magnifiedSize: 92,
@@ -63,6 +84,7 @@ function read(): Stored {
 }
 
 export const config = read()
+export const defaultSettings = (): Settings => structuredClone(defaults.settings)
 
 export function saveConfig(): void {
   const temp = `${file}.tmp`

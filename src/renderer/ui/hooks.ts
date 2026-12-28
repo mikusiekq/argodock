@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { setGlassDensity } from '../glass/Glass'
 import type { AppState, Bridge, IconImage, SetupBridge } from '../../shared/types'
 
 declare global {
@@ -19,6 +20,11 @@ export function useAppState(): AppState | null {
   useEffect(() => {
     if (state) document.documentElement.dataset.theme = state.dark ? 'dark' : 'light'
   }, [state?.dark])
+  const accent = state?.settings.accent
+  useEffect(() => {
+    if (accent) document.documentElement.style.setProperty('--accent-user', accent)
+  }, [accent])
+  if (state) setGlassDensity(state.settings.glassDensity)
   return state
 }
 
@@ -114,7 +120,7 @@ export function useIcon(id: string, enabled = true): IconImage | null {
   return icon
 }
 
-export function useNow(): Date {
+export function useNow(seconds = false): Date {
   const [now, setNow] = useState(() => new Date())
   const shown = useRef(-1)
   useEffect(() => {
@@ -123,7 +129,8 @@ export function useNow(): Date {
       const date = new Date()
       shown.current = date.getMinutes()
       setNow(date)
-      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000) + 20)
+      const every = seconds ? 1000 : 60_000
+      timer = window.setTimeout(tick, every - (Date.now() % every) + 20)
     }
     tick()
     // Po uśpieniu komputera minutnik się spóźnia, więc co kilka sekund sprawdzamy, czy minuta się zgadza.
@@ -137,6 +144,6 @@ export function useNow(): Date {
       clearTimeout(timer)
       clearInterval(guard)
     }
-  }, [])
+  }, [seconds])
   return now
 }

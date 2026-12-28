@@ -16,8 +16,20 @@ export function GlassStage({ children }: { children: ReactNode }) {
   )
 }
 
+let density = 0.5
+/** Krycie szkła z ustawień. Wołane przed rysowaniem, więc wszystkie tafle w oknie dostają tę samą wartość. */
+export const setGlassDensity = (value: number): void => void (density = value)
+
+export function material(kind: Kind, dark: boolean): GlassStyle {
+  const glass = base(kind, dark)
+  const [r, g, b, a] = glass.tint
+  return { ...glass, tint: [r, g, b, density <= 0.5 ? a * density * 2 : a + (0.96 - a) * (density - 0.5) * 2] }
+}
+
+type Kind = 'bar' | 'dock' | 'menu' | 'label'
+
 /** Tafle dla kolejnych rodzajów powierzchni. Większa powierzchnia znaczy grubsze, mniej przejrzyste szkło. */
-export function material(kind: 'bar' | 'dock' | 'menu' | 'label', dark: boolean): GlassStyle {
+function base(kind: Kind, dark: boolean): GlassStyle {
   switch (kind) {
     case 'bar':
       return { radius: 0, bleed: 30, blur: 9, edge: 9, bend: 10, rim: 0.28, tint: dark ? [0.05, 0.05, 0.07, 0.2] : [1, 1, 1, 0.16] }

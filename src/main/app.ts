@@ -5,7 +5,7 @@ import {
   type Action, type AppState, type DockApp, type Folder, type RunningApp, type SystemCommand, type TitleBarOp
 } from '../shared/types'
 import * as apps from './apps'
-import { config, saveConfig } from './config'
+import { config, defaultSettings, saveConfig } from './config'
 import * as desktop from './desktop'
 import * as genie from './genie'
 import * as notes from './notifications'
@@ -173,6 +173,7 @@ function scheduleSync(delay = 250): void {
 }
 
 async function start(): Promise<void> {
+  nativeTheme.themeSource = config.settings.theme
   registerIpc()
   apps.scanInstalled()
   if (!config.pinned) {
@@ -249,7 +250,7 @@ function openApp(id: string): void {
   if (id === DOWNLOADS) return void shell.openPath(app.getPath('downloads'))
   const windows = running.find((a) => a.id === id)?.windows
   if (!windows?.length) return launchNew(id)
-  if (windows.some((w) => w.hwnd === activeHwnd)) {
+  if (config.settings.clickMinimizes && windows.some((w) => w.hwnd === activeHwnd)) {
     // Animujemy okno na wierzchu, pozostałe chowają się razem z nim.
     void genie.minimize(activeHwnd)
     for (const w of windows) if (w.hwnd !== activeHwnd) win32.minimizeWindow(w.hwnd)
@@ -320,6 +321,7 @@ function sendDesktop(): void {
 function patchSettings(patch: Partial<AppState['settings']>): void {
   Object.assign(config.settings, patch)
   saveConfig()
+  if ('theme' in patch) nativeTheme.themeSource = config.settings.theme
   if ('openAtLogin' in patch) app.setLoginItemSettings({ openAtLogin: !!patch.openAtLogin })
   if ('liveGlass' in patch) panels.applyGlassMode()
   if ('hideTaskbar' in patch) {
@@ -334,6 +336,8 @@ function patchSettings(patch: Partial<AppState['settings']>): void {
 }
 
 function toggleDark(): void {
+  // Gdy ArgoDock ma własny motyw, zmieniamy tylko jego, a nie cały Windows.
+  if (config.settings.theme !== 'system') return patchSettings({ theme: nativeTheme.shouldUseDarkColors ? 'light' : 'dark' })
   const value = nativeTheme.shouldUseDarkColors ? '1' : '0'
   const key = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'
   const set = (name: string, done: () => void): void =>
@@ -404,6 +408,9 @@ async function act(action: Action, sender: Electron.WebContents): Promise<void> 
     }
     case 'launcher': panels.summon('dock', sender); break
     case 'openSettings': openSettings(sender); break
+    case 'settingsReset':
+      if (await confirm('Przywrócić ustawienia domyślne?', 'Aplikacje w Docku i układ ikon na biurku zostaną bez zmian.', 'Przywróć')) patchSettings(defaultSettings())
+      break
     case 'desktopOpen':
     case 'desktopReveal':
     case 'desktopNextDisplay':
