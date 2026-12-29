@@ -1,7 +1,7 @@
 {
   "name": "argodock",
   "productName": "ArgoDock",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "macOS Tahoe style menu bar and Dock for Windows",
   "author": "ArgoDock",
   "license": "MIT",
