@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { locale, t } from '../../shared/i18n'
 import { FINDER, type AppState, type Folder, type SystemCommand } from '../../shared/types'
 import { Glass, material, useGlassRenderer } from '../glass/Glass'
 import { argo, useNow, usePopup } from '../ui/hooks'
@@ -22,96 +23,96 @@ function menus(state: AppState): { id: string; title: ReactNode; label: string; 
   const none = windows.length === 0
 
   const apple: MenuEntry[] = [
-    { label: 'Ten komputer: informacje', icon: 'info', run: system('about') },
+    { label: t('Ten komputer: informacje', 'About This PC'), icon: 'info', run: system('about') },
     '-',
-    { label: 'Ustawienia systemowe…', icon: 'gear', run: system('settings') },
-    { label: 'Ustawienia ArgoDock…', icon: 'sliders', run: () => argo.act({ type: 'openSettings' }) },
+    { label: t('Ustawienia systemowe…', 'System Settings…'), icon: 'gear', run: system('settings') },
+    { label: t('Ustawienia ArgoDock…', 'ArgoDock Settings…'), icon: 'sliders', run: () => argo.act({ type: 'openSettings' }) },
     { label: 'Microsoft Store', icon: 'bag', run: system('store') },
     '-',
-    { label: 'Wymuś koniec…', icon: 'stop', run: system('taskmgr') },
+    { label: t('Wymuś koniec…', 'Force Quit…'), icon: 'stop', run: system('taskmgr') },
     '-',
-    { label: 'Uśpij', icon: 'moon', run: system('sleep') },
-    { label: 'Uruchom ponownie…', icon: 'restart', run: system('restart') },
-    { label: 'Wyłącz…', icon: 'power', run: system('shutdown') },
+    { label: t('Uśpij', 'Sleep'), icon: 'moon', run: system('sleep') },
+    { label: t('Uruchom ponownie…', 'Restart…'), icon: 'restart', run: system('restart') },
+    { label: t('Wyłącz…', 'Shut Down…'), icon: 'power', run: system('shutdown') },
     '-',
-    { label: 'Zablokuj ekran', icon: 'lock', shortcut: '⊞L', run: system('lock') },
-    { label: 'Wyloguj się…', icon: 'person', run: system('logout') }
+    { label: t('Zablokuj ekran', 'Lock Screen'), icon: 'lock', shortcut: '⊞L', run: system('lock') },
+    { label: t('Wyloguj się…', 'Log Out…'), icon: 'person', run: system('logout') }
   ]
 
   const appMenu: MenuEntry[] = finder
     ? [
-        { label: 'Nowe okno Findera', icon: 'windowPlus', run: () => argo.act({ type: 'newWindow', id: FINDER }) },
+        { label: t('Nowe okno Findera', 'New Finder Window'), icon: 'windowPlus', run: () => argo.act({ type: 'newWindow', id: FINDER }) },
         '-',
-        { label: 'Opróżnij Kosz…', icon: 'trash', disabled: !state.trashFull, run: () => argo.act({ type: 'emptyTrash' }) },
+        { label: t('Opróżnij Kosz…', 'Empty Trash…'), icon: 'trash', disabled: !state.trashFull, run: () => argo.act({ type: 'emptyTrash' }) },
         '-',
-        { label: 'Zakończ ArgoDock', icon: 'power', run: system('quit') }
+        { label: t('Zakończ ArgoDock', 'Quit ArgoDock'), icon: 'power', run: system('quit') }
       ]
     : [
-        { label: 'Nowe okno', icon: 'windowPlus', run: () => argo.act({ type: 'newWindow', id }) },
+        { label: t('Nowe okno', 'New Window'), icon: 'windowPlus', run: () => argo.act({ type: 'newWindow', id }) },
         ...(state.pinned.some((a) => a.id === id)
-          ? [{ label: 'Usuń z Docka', icon: 'close' as const, run: () => argo.act({ type: 'unpin', id }) }]
-          : [{ label: 'Zachowaj w Docku', icon: 'plus' as const, run: () => pinRunning(state, id) }]),
+          ? [{ label: t('Usuń z Docka', 'Remove from Dock'), icon: 'close' as const, run: () => argo.act({ type: 'unpin', id }) }]
+          : [{ label: t('Zachowaj w Docku', 'Keep in Dock'), icon: 'plus' as const, run: () => pinRunning(state, id) }]),
         '-',
-        { label: `Zakończ: ${name}`, icon: 'power', shortcut: '⌥F4', run: () => argo.act({ type: 'quitApp', id }) }
+        { label: t(`Zakończ: ${name}`, `Quit ${name}`), icon: 'power', shortcut: '⌥F4', run: () => argo.act({ type: 'quitApp', id }) }
       ]
 
   const list = [
-    { id: 'apple', title: <AppleLogo />, label: 'Menu Apple', entries: apple },
+    { id: 'apple', title: <AppleLogo />, label: t('Menu Apple', 'Apple menu'), entries: apple },
     { id: 'app', title: <strong>{name}</strong>, label: name, entries: appMenu },
     {
-      id: 'file', title: 'Plik', label: 'Plik', entries: [
-        { label: 'Nowe', icon: 'windowPlus', shortcut: '⌃N', disabled: none, run: press(CTRL, key('N')) },
-        { label: 'Otwórz…', icon: 'folder', shortcut: '⌃O', disabled: none || finder, run: press(CTRL, key('O')) },
+      id: 'file', title: t('Plik', 'File'), label: t('Plik', 'File'), entries: [
+        { label: t('Nowe', 'New'), icon: 'windowPlus', shortcut: '⌃N', disabled: none, run: press(CTRL, key('N')) },
+        { label: t('Otwórz…', 'Open…'), icon: 'folder', shortcut: '⌃O', disabled: none || finder, run: press(CTRL, key('O')) },
         '-',
-        { label: 'Zachowaj', icon: 'save', shortcut: '⌃S', disabled: none || finder, run: press(CTRL, key('S')) },
-        { label: 'Drukuj…', icon: 'print', shortcut: '⌃P', disabled: none || finder, run: press(CTRL, key('P')) },
+        { label: t('Zachowaj', 'Save'), icon: 'save', shortcut: '⌃S', disabled: none || finder, run: press(CTRL, key('S')) },
+        { label: t('Drukuj…', 'Print…'), icon: 'print', shortcut: '⌃P', disabled: none || finder, run: press(CTRL, key('P')) },
         '-',
-        { label: 'Zamknij kartę', icon: 'close', shortcut: '⌃W', disabled: none, run: press(CTRL, key('W')) },
-        { label: 'Zamknij okno', icon: 'close', shortcut: '⌥F4', disabled: none, run: win('close') }
+        { label: t('Zamknij kartę', 'Close Tab'), icon: 'close', shortcut: '⌃W', disabled: none, run: press(CTRL, key('W')) },
+        { label: t('Zamknij okno', 'Close Window'), icon: 'close', shortcut: '⌥F4', disabled: none, run: win('close') }
       ] as MenuEntry[]
     },
     {
-      id: 'edit', title: 'Edycja', label: 'Edycja', entries: [
-        { label: 'Cofnij', icon: 'undo', shortcut: '⌃Z', disabled: none, run: press(CTRL, key('Z')) },
-        { label: 'Przywróć', icon: 'redo', shortcut: '⌃Y', disabled: none, run: press(CTRL, key('Y')) },
+      id: 'edit', title: t('Edycja', 'Edit'), label: t('Edycja', 'Edit'), entries: [
+        { label: t('Cofnij', 'Undo'), icon: 'undo', shortcut: '⌃Z', disabled: none, run: press(CTRL, key('Z')) },
+        { label: t('Przywróć', 'Redo'), icon: 'redo', shortcut: '⌃Y', disabled: none, run: press(CTRL, key('Y')) },
         '-',
-        { label: 'Wytnij', icon: 'cut', shortcut: '⌃X', disabled: none, run: press(CTRL, key('X')) },
-        { label: 'Kopiuj', icon: 'copy', shortcut: '⌃C', disabled: none, run: press(CTRL, key('C')) },
-        { label: 'Wklej', icon: 'paste', shortcut: '⌃V', disabled: none, run: press(CTRL, key('V')) },
-        { label: 'Zaznacz wszystko', icon: 'select', shortcut: '⌃A', disabled: none, run: press(CTRL, key('A')) },
+        { label: t('Wytnij', 'Cut'), icon: 'cut', shortcut: '⌃X', disabled: none, run: press(CTRL, key('X')) },
+        { label: t('Kopiuj', 'Copy'), icon: 'copy', shortcut: '⌃C', disabled: none, run: press(CTRL, key('C')) },
+        { label: t('Wklej', 'Paste'), icon: 'paste', shortcut: '⌃V', disabled: none, run: press(CTRL, key('V')) },
+        { label: t('Zaznacz wszystko', 'Select All'), icon: 'select', shortcut: '⌃A', disabled: none, run: press(CTRL, key('A')) },
         '-',
-        { label: 'Znajdź…', icon: 'search', shortcut: '⌃F', disabled: none, run: press(CTRL, key('F')) }
+        { label: t('Znajdź…', 'Find…'), icon: 'search', shortcut: '⌃F', disabled: none, run: press(CTRL, key('F')) }
       ] as MenuEntry[]
     },
     {
-      id: 'view', title: 'Widok', label: 'Widok', entries: [
-        { label: 'Powiększ', icon: 'zoomIn', shortcut: '⌃+', disabled: none, run: press(CTRL, 0xbb) },
-        { label: 'Pomniejsz', icon: 'zoomOut', shortcut: '⌃−', disabled: none, run: press(CTRL, 0xbd) },
-        { label: 'Rozmiar rzeczywisty', icon: 'search', shortcut: '⌃0', disabled: none, run: press(CTRL, key('0')) },
+      id: 'view', title: t('Widok', 'View'), label: t('Widok', 'View'), entries: [
+        { label: t('Powiększ', 'Zoom In'), icon: 'zoomIn', shortcut: '⌃+', disabled: none, run: press(CTRL, 0xbb) },
+        { label: t('Pomniejsz', 'Zoom Out'), icon: 'zoomOut', shortcut: '⌃−', disabled: none, run: press(CTRL, 0xbd) },
+        { label: t('Rozmiar rzeczywisty', 'Actual Size'), icon: 'search', shortcut: '⌃0', disabled: none, run: press(CTRL, key('0')) },
         '-',
-        { label: 'Pełny ekran', icon: 'expand', shortcut: 'F11', disabled: none, run: press(0x7a) }
+        { label: t('Pełny ekran', 'Full Screen'), icon: 'expand', shortcut: 'F11', disabled: none, run: press(0x7a) }
       ] as MenuEntry[]
     }
   ]
   if (finder) {
     list.push({
-      id: 'go', title: 'Idź', label: 'Idź', entries: [
-        { label: 'Folder domowy', icon: 'home', run: folder('home') },
-        { label: 'Biurko', icon: 'desktop', run: folder('desktop') },
-        { label: 'Dokumenty', icon: 'doc', run: folder('documents') },
-        { label: 'Pobrane', icon: 'download', run: folder('downloads') },
+      id: 'go', title: t('Idź', 'Go'), label: t('Idź', 'Go'), entries: [
+        { label: t('Folder domowy', 'Home'), icon: 'home', run: folder('home') },
+        { label: t('Biurko', 'Desktop'), icon: 'desktop', run: folder('desktop') },
+        { label: t('Dokumenty', 'Documents'), icon: 'doc', run: folder('documents') },
+        { label: t('Pobrane', 'Downloads'), icon: 'download', run: folder('downloads') },
         '-',
-        { label: 'Obrazy', icon: 'photo', run: folder('pictures') },
-        { label: 'Muzyka', icon: 'music', run: folder('music') },
-        { label: 'Filmy', icon: 'film', run: folder('videos') }
+        { label: t('Obrazy', 'Pictures'), icon: 'photo', run: folder('pictures') },
+        { label: t('Muzyka', 'Music'), icon: 'music', run: folder('music') },
+        { label: t('Filmy', 'Movies'), icon: 'film', run: folder('videos') }
       ]
     })
   }
   list.push(
     {
-      id: 'window', title: 'Okno', label: 'Okno', entries: [
-        { label: 'Minimalizuj', icon: 'minimize', disabled: none, run: win('minimize') },
-        { label: 'Maksymalizuj lub przywróć', icon: 'expand', disabled: none, run: win('maximize') },
+      id: 'window', title: t('Okno', 'Window'), label: t('Okno', 'Window'), entries: [
+        { label: t('Minimalizuj', 'Minimize'), icon: 'minimize', disabled: none, run: win('minimize') },
+        { label: t('Maksymalizuj lub przywróć', 'Zoom'), icon: 'expand', disabled: none, run: win('maximize') },
         ...(windows.length ? ['-' as const] : []),
         ...windows.slice(0, 12).map((w): MenuEntry => ({
           label: w.title, icon: 'window', run: () => argo.act({ type: 'focusWindow', hwnd: w.hwnd })
@@ -119,9 +120,9 @@ function menus(state: AppState): { id: string; title: ReactNode; label: string; 
       ]
     },
     {
-      id: 'help', title: 'Pomoc', label: 'Pomoc', entries: [
-        { label: finder ? 'Pomoc systemu' : `Pomoc: ${name}`, icon: 'help', shortcut: 'F1', disabled: none, run: press(0x70) },
-        { label: 'Paleta poleceń', icon: 'search', shortcut: '⌃⇧P', disabled: none || finder, run: press(CTRL, SHIFT, key('P')) }
+      id: 'help', title: t('Pomoc', 'Help'), label: t('Pomoc', 'Help'), entries: [
+        { label: finder ? t('Pomoc systemu', 'System Help') : t(`Pomoc: ${name}`, `${name} Help`), icon: 'help', shortcut: 'F1', disabled: none, run: press(0x70) },
+        { label: t('Paleta poleceń', 'Command Palette'), icon: 'search', shortcut: '⌃⇧P', disabled: none || finder, run: press(CTRL, SHIFT, key('P')) }
       ]
     }
   )
@@ -186,8 +187,8 @@ export function TopBar({ state }: { state: AppState }) {
 
   const glass = material('bar', lightText)
   if (!state.settings.barBackground) Object.assign(glass, { blur: 0, edge: 0.01, bend: 0, rim: 0, tint: [0, 0, 0, 0] })
-  const day = now.toLocaleDateString('pl', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
-  const time = now.toLocaleTimeString('pl', { hour: '2-digit', minute: '2-digit', second: settings.clockSeconds ? '2-digit' : undefined })
+  const day = now.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
+  const time = now.toLocaleTimeString(locale(), { hour: locale() === 'en-US' ? 'numeric' : '2-digit', minute: '2-digit', second: settings.clockSeconds ? '2-digit' : undefined })
   const right = { right: Math.max(8, Math.min(anchor.right, innerWidth - 340)) }
 
   return (
@@ -196,24 +197,24 @@ export function TopBar({ state }: { state: AppState }) {
         <nav>{list.map((m) => title(m.id, m.label, m.title, m.id === 'apple' ? 'apple' : ''))}</nav>
         <div className="bar-status">
           {state.battery && (
-            <button className="bar-item" aria-label={`Bateria: ${state.battery.percent}%`} onClick={system('battery')}>
+            <button className="bar-item" aria-label={t(`Bateria: ${state.battery.percent}%`, `Battery: ${state.battery.percent}%`)} onClick={system('battery')}>
               <span className="tabular">{state.battery.percent}%</span>
               <Battery {...state.battery} />
             </button>
           )}
           {settings.barNetwork && (
-            <button className="bar-item" aria-label={online ? 'Sieć: połączono' : 'Sieć: brak połączenia'} onClick={system('network')}>
+            <button className="bar-item" aria-label={online ? t('Sieć: połączono', 'Network: connected') : t('Sieć: brak połączenia', 'Network: not connected')} onClick={system('network')}>
               <Wifi off={!online} />
             </button>
           )}
-          {settings.barSound && state.volume && title('sound', 'Dźwięk', <Speaker {...state.volume} />)}
+          {settings.barSound && state.volume && title('sound', t('Dźwięk', 'Sound'), <Speaker {...state.volume} />)}
           {settings.barSearch && (
-            <button className="bar-item" aria-label="Szukaj aplikacji" onClick={() => argo.act({ type: 'launcher' })}>
+            <button className="bar-item" aria-label={t('Szukaj aplikacji', 'Search apps')} onClick={() => argo.act({ type: 'launcher' })}>
               <Symbol name="search" size={16} />
             </button>
           )}
-          {title('control', 'Centrum sterowania', <Symbol name="sliders" size={17} />)}
-          {title('calendar', 'Powiadomienia i kalendarz', <>{settings.clockDate && <span>{day}</span>}<span className="tabular">{time}</span></>, 'clock')}
+          {title('control', t('Centrum sterowania', 'Control Center'), <Symbol name="sliders" size={17} />)}
+          {title('calendar', t('Powiadomienia i kalendarz', 'Notifications and calendar'), <>{settings.clockDate && <span>{day}</span>}<span className="tabular">{time}</span></>, 'clock')}
         </div>
       </Glass>
 

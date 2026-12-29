@@ -11,7 +11,9 @@ import { pipeline } from 'node:stream/promises'
 import { promisify } from 'node:util'
 // Zwykłe fs w Electronie widzi app.asar jako folder, a tu trzeba go skopiować jako plik.
 import fs from 'original-fs'
-import type { SetupInfo, SetupOptions, SetupResult } from '../shared/types'
+import { language, t } from '../shared/i18n'
+import type { Settings, SetupInfo, SetupOptions, SetupResult } from '../shared/types'
+import { applyLanguage } from './language'
 import * as win32 from './win32'
 
 const run = promisify(execFile)
@@ -130,9 +132,9 @@ async function copy(from: string, to: string, onBytes: (n: number) => void): Pro
 }
 
 async function install({ desktop }: SetupOptions): Promise<void> {
-  if (resolve(target) === resolve(source)) throw new Error('Wybierz inny folder niż ten, z którego działa instalator.')
+  if (resolve(target) === resolve(source)) throw new Error(t('Wybierz inny folder niż ten, z którego działa instalator.', 'Choose a different folder than the one the installer is running from.'))
   const existing = fs.existsSync(target) && fs.readdirSync(target).length > 0
-  if (existing && !fs.existsSync(join(target, EXE))) throw new Error('W tym folderze są inne pliki. Wybierz pusty folder.')
+  if (existing && !fs.existsSync(join(target, EXE))) throw new Error(t('W tym folderze są inne pliki. Wybierz pusty folder.', 'This folder has other files in it. Choose an empty folder.'))
   await stopRunning(target)
 
   const files = listFiles(source)
@@ -158,8 +160,8 @@ async function install({ desktop }: SetupOptions): Promise<void> {
   fs.writeFileSync(join(target, MANIFEST), JSON.stringify({ version: app.getVersion(), files: [...current, MANIFEST] }))
 
   const exe = join(target, EXE)
-  const link = { target: exe, cwd: target, description: 'Pasek menu i Dock', appUserModelId: APP_ID }
-  if (!shell.writeShortcutLink(startShortcut, link)) throw new Error('Nie udało się utworzyć skrótu w menu Start.')
+  const link = { target: exe, cwd: target, description: t('Pasek menu i Dock', 'Menu bar and Dock'), appUserModelId: APP_ID }
+  if (!shell.writeShortcutLink(startShortcut, link)) throw new Error(t('Nie udało się utworzyć skrótu w menu Start.', "Couldn't create the Start menu shortcut."))
   if (desktop) shell.writeShortcutLink(desktopShortcut, link)
 
   const values: [string, string, string][] = [
@@ -195,7 +197,7 @@ Remove-Item -LiteralPath $list, $PSCommandPath -Force
 
 async function uninstall({ settings }: SetupOptions): Promise<void> {
   const files = manifest(source)
-  if (!files.length) throw new Error('Brakuje listy zainstalowanych plików. Zainstaluj ArgoDock ponownie i spróbuj jeszcze raz.')
+  if (!files.length) throw new Error(t('Brakuje listy zainstalowanych plików. Zainstaluj ArgoDock ponownie i spróbuj jeszcze raz.', 'The list of installed files is missing. Install ArgoDock again and try once more.'))
   await stopRunning(source)
   report(0.4)
   if (app.getLoginItemSettings().openAtLogin) app.setLoginItemSettings({ openAtLogin: false })
@@ -224,29 +226,39 @@ async function uninstall({ settings }: SetupOptions): Promise<void> {
 
 // ---------------------------------------------------------------- okno
 
+/** Przy aktualizacji i odinstalowaniu zostaje język wybrany w programie. */
+function savedLanguage(): Settings['language'] | undefined {
+  try {
+    return (JSON.parse(fs.readFileSync(join(userData, 'argodock.json'), 'utf8')) as { settings?: Partial<Settings> }).settings?.language
+  } catch {
+    // Pierwsza instalacja albo uszkodzony plik: decyduje język Windows.
+    return undefined
+  }
+}
+
 async function info(): Promise<SetupInfo> {
   const found = uninstalling ? source : await installedAt()
   target = found ?? join(app.getPath('home'), 'AppData\\Local\\Programs', NAME)
-  return { mode: uninstalling ? 'uninstall' : found ? 'update' : 'install', target, version: app.getVersion(), auto: updating && !!found }
+  return { mode: uninstalling ? 'uninstall' : found ? 'update' : 'install', target, version: app.getVersion(), auto: updating && !!found, language: language() }
 }
 
 function explain(error: unknown): string {
   const { code, message } = error as NodeJS.ErrnoException
-  if (code === 'ENOSPC') return 'Na dysku brakuje miejsca. Zwolnij około 400 MB i spróbuj ponownie.'
-  if (code === 'EPERM' || code === 'EACCES') return 'Brak uprawnień do zapisu w tym folderze. Wybierz inny.'
-  if (code === 'EBUSY') return 'Plik programu jest w użyciu. Zamknij ArgoDock i spróbuj ponownie.'
+  if (code === 'ENOSPC') return t('Na dysku brakuje miejsca. Zwolnij około 400 MB i spróbuj ponownie.', "There isn't enough disk space. Free up about 400 MB and try again.")
+  if (code === 'EPERM' || code === 'EACCES') return t('Brak uprawnień do zapisu w tym folderze. Wybierz inny.', "ArgoDock can't write to this folder. Choose another one.")
+  if (code === 'EBUSY') return t('Plik programu jest w użyciu. Zamknij ArgoDock i spróbuj ponownie.', 'A program file is in use. Quit ArgoDock and try again.')
   return message
 }
 
 ipcMain.handle('setup-info', info)
 ipcMain.handle('setup-browse', async () => {
-  const { filePaths } = await dialog.showOpenDialog(window, { title: 'Gdzie zainstalować ArgoDock?', properties: ['openDirectory', 'createDirectory'] })
+  const { filePaths } = await dialog.showOpenDialog(window, { title: t('Gdzie zainstalować ArgoDock?', 'Where should ArgoDock be installed?'), properties: ['openDirectory', 'createDirectory'] })
   const [folder] = filePaths
   if (folder) target = basename(folder).toLowerCase() === NAME.toLowerCase() ? folder : join(folder, NAME)
   return target
 })
 ipcMain.handle('setup-start', async (_e, options: SetupOptions): Promise<SetupResult> => {
-  if (busy) return { error: 'Operacja już trwa.' }
+  if (busy) return { error: t('Operacja już trwa.', 'This is already in progress.') }
   busy = true
   try {
     await (uninstalling ? uninstall(options) : install(options))
@@ -275,10 +287,11 @@ app.on('second-instance', () => {
 })
 
 if (first) void app.whenReady().then(() => {
+  applyLanguage(savedLanguage())
   window = new BrowserWindow({
     width: 680, height: 460, center: true, show: false, frame: false, transparent: true, backgroundColor: '#00000000',
     hasShadow: false, resizable: false, maximizable: false, fullscreenable: false,
-    title: uninstalling ? 'Odinstaluj ArgoDock' : 'Instalator ArgoDock',
+    title: uninstalling ? t('Odinstaluj ArgoDock', 'Uninstall ArgoDock') : t('Instalator ArgoDock', 'ArgoDock Setup'),
     webPreferences: { preload: join(__dirname, '../preload/index.cjs'), sandbox: true }
   })
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))

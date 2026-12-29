@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { setLanguage, t } from '../../shared/i18n'
 import type { TitleBarState } from '../../shared/types'
 
 const argo = window.argo
@@ -8,6 +9,7 @@ export function TitleBar() {
   const press = useRef<{ x: number; y: number } | null>(null)
   useEffect(() => argo.onTitleBar(setState), [])
   if (!state) return null
+  setLanguage(state.language)
 
   const light = (op: 'close' | 'minimize' | 'maximize', label: string, enabled: boolean, path: string) => (
     <button className={`light ${op}`} disabled={!enabled} aria-label={label} title={label} onClick={() => argo.titleBar(op)}>
@@ -34,9 +36,9 @@ export function TitleBar() {
       onContextMenu={(e) => { e.preventDefault(); argo.titleBar('menu') }}
     >
       <div className="lights">
-        {light('close', 'Zamknij', state.canClose, 'M4.300 4.300l5.400 5.400M9.700 4.300 4.300 9.700')}
-        {light('minimize', 'Minimalizuj', state.canMinimize, 'M3.600 7h6.800')}
-        {light('maximize', state.maximized ? 'Przywróć' : 'Maksymalizuj', state.canMaximize, 'M7 3.600v6.800M3.600 7h6.800')}
+        {light('close', t('Zamknij', 'Close'), state.canClose, 'M4.300 4.300l5.400 5.400M9.700 4.300 4.300 9.700')}
+        {light('minimize', t('Minimalizuj', 'Minimize'), state.canMinimize, 'M3.600 7h6.800')}
+        {light('maximize', state.maximized ? t('Przywróć', 'Restore') : t('Maksymalizuj', 'Maximize'), state.canMaximize, 'M7 3.600v6.800M3.600 7h6.800')}
       </div>
       <span className="title">{state.title}</span>
     </div>

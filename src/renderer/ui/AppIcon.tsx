@@ -1,3 +1,4 @@
+import { locale } from '../../shared/i18n'
 import { useId, type ReactNode } from 'react'
 import { DOWNLOADS, FINDER, LAUNCHER, TRASH } from '../../shared/types'
 import { useIcon } from './hooks'
@@ -131,7 +132,7 @@ const Calendar = () => {
   return (
     <Plate from="#ffffff" to="#eff0f3">
       <text x="50" y="33" textAnchor="middle" fontSize="17" fontWeight="600" fill="#ff3b30">
-        {now.toLocaleDateString('pl', { weekday: 'short' }).replace('.', '')}
+        {now.toLocaleDateString(locale(), { weekday: 'short' }).replace('.', '')}
       </text>
       <text x="50" y="78" textAnchor="middle" fontSize="48" fontWeight="400" fill="#1c1c1e">{now.getDate()}</text>
     </Plate>

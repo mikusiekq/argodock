@@ -1,6 +1,7 @@
 /** Okno ustawień. W odróżnieniu od paska i Docka to zwykłe okno: można je przesuwać i zasłaniać. */
 import { BrowserWindow, screen, type WebContents } from 'electron'
 import { join } from 'node:path'
+import { t } from '../shared/i18n'
 import { config, saveConfig } from './config'
 import * as win32 from './win32'
 import { displayFor } from './windows'
@@ -33,7 +34,7 @@ export function openSettings(sender?: WebContents): void {
     resizable: false,
     maximizable: false,
     fullscreenable: false,
-    title: 'Ustawienia ArgoDock',
+    title: t('Ustawienia ArgoDock', 'ArgoDock Settings'),
     webPreferences: { preload: join(__dirname, '../preload/index.cjs'), sandbox: true }
   })
   window = created

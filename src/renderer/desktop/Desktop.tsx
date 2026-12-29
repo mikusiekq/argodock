@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { BAR_HEIGHT, type AppState, type DesktopItem, type DesktopState } from '../../shared/types'
 import { FolderArt, ProgramIcon } from '../ui/AppIcon'
@@ -109,14 +110,14 @@ export function Desktop({ state }: { state: AppState }) {
   const entries = (path: string): MenuEntry[] => {
     const item = items.find((i) => i.path === path)
     return [
-      { label: 'Otwórz', icon: 'expand', run: () => argo.act({ type: 'desktopOpen', path }) },
-      { label: 'Pokaż w Eksploratorze', icon: 'folder', run: () => argo.act({ type: 'desktopReveal', path }) },
-      ...(item?.kind === 'app' ? [{ label: 'Dodaj do Docka', icon: 'plus' as const, run: () => argo.act({ type: 'addPaths', paths: [path], index: 999 }) }] : []),
+      { label: t('Otwórz', 'Open'), icon: 'expand', run: () => argo.act({ type: 'desktopOpen', path }) },
+      { label: t('Pokaż w Eksploratorze', 'Show in File Explorer'), icon: 'folder', run: () => argo.act({ type: 'desktopReveal', path }) },
+      ...(item?.kind === 'app' ? [{ label: t('Dodaj do Docka', 'Add to Dock'), icon: 'plus' as const, run: () => argo.act({ type: 'addPaths', paths: [path], index: 999 }) }] : []),
       '-',
-      ...(desktop.displays > 1 ? [{ label: 'Przenieś na drugi monitor', icon: 'desktop' as const, run: () => argo.act({ type: 'desktopNextDisplay', path }) }] : []),
-      { label: 'Uporządkuj wszystkie ikony', icon: 'select', run: () => argo.act({ type: 'desktopArrange' }) },
+      ...(desktop.displays > 1 ? [{ label: t('Przenieś na drugi monitor', 'Move to Next Display'), icon: 'desktop' as const, run: () => argo.act({ type: 'desktopNextDisplay', path }) }] : []),
+      { label: t('Uporządkuj wszystkie ikony', 'Clean Up All Icons'), icon: 'select', run: () => argo.act({ type: 'desktopArrange' }) },
       '-',
-      { label: 'Przenieś do Kosza', icon: 'trash', run: () => argo.act({ type: 'trashFiles', paths: [path] }) }
+      { label: t('Przenieś do Kosza', 'Move to Trash'), icon: 'trash', run: () => argo.act({ type: 'trashFiles', paths: [path] }) }
     ]
   }
 

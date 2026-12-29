@@ -2,7 +2,7 @@
   "name": "argodock",
   "productName": "ArgoDock",
   "version": "1.0.2",
-  "description": "Pasek menu i Dock w stylu macOS Tahoe dla Windows",
+  "description": "macOS Tahoe style menu bar and Dock for Windows",
   "author": "ArgoDock",
   "license": "MIT",
   "private": true,

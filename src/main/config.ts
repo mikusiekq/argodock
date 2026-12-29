@@ -19,6 +19,7 @@ interface Stored {
 
 const defaults: Stored = {
   settings: {
+    language: 'system',
     theme: 'system',
     accent: '#0a7aff',
     glassDensity: 0.5,

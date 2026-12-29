@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { setGlassDensity } from '../glass/Glass'
+import { setLanguage } from '../../shared/i18n'
 import type { AppState, Bridge, IconImage, SetupBridge } from '../../shared/types'
 
 declare global {
@@ -20,10 +21,15 @@ export function useAppState(): AppState | null {
   useEffect(() => {
     if (state) document.documentElement.dataset.theme = state.dark ? 'dark' : 'light'
   }, [state?.dark])
+  useEffect(() => {
+    if (state) document.documentElement.lang = state.language
+  }, [state?.language])
   const accent = state?.settings.accent
   useEffect(() => {
     if (accent) document.documentElement.style.setProperty('--accent-user', accent)
   }, [accent])
+  // Przed narysowaniem okna, żeby od razu miało właściwy język.
+  if (state) setLanguage(state.language)
   if (state) setGlassDensity(state.settings.glassDensity)
   return state
 }

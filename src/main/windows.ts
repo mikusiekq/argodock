@@ -1,3 +1,4 @@
+import { t } from '../shared/i18n'
 import { BrowserWindow, desktopCapturer, nativeImage, screen, type Display, type WebContents } from 'electron'
 import { existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -92,7 +93,7 @@ function create(kind: Kind, d: Display): Panel {
     skipTaskbar: true,
     focusable: false,
     alwaysOnTop: kind !== 'desktop',
-    title: { dock: 'ArgoDock: Dock', topbar: 'ArgoDock: pasek menu', desktop: 'ArgoDock: biurko' }[kind],
+    title: { dock: 'ArgoDock: Dock', topbar: t('ArgoDock: pasek menu', 'ArgoDock: menu bar'), desktop: t('ArgoDock: biurko', 'ArgoDock: desktop') }[kind],
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       sandbox: true,

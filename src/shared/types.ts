@@ -1,4 +1,8 @@
+import type { Language } from './i18n'
+
 export interface Settings {
+  /** Jak w Windows albo wybrany na stałe. */
+  language: 'system' | Language
   theme: 'system' | 'light' | 'dark'
   /** Kolor zaznaczeń w menu, na biurku i w panelach. */
   accent: string
@@ -95,6 +99,7 @@ export interface AppState {
   volume: { level: number; muted: boolean } | null
   battery: { percent: number; charging: boolean } | null
   dark: boolean
+  language: Language
   firstRun: boolean
   /** Najczęściej otwierane aplikacje. */
   suggested: string[]
@@ -175,6 +180,7 @@ export type TitleBarOp = 'close' | 'minimize' | 'maximize' | 'focus' | 'drag' | 
 
 export interface TitleBarState {
   title: string
+  language: Language
   active: boolean
   maximized: boolean
   dark: boolean
@@ -256,6 +262,7 @@ export interface SetupInfo {
   version: string
   /** Aktualizacja uruchomiona przez program: bez pytania, a na koniec sam się otwiera. */
   auto: boolean
+  language: Language
 }
 export interface SetupOptions {
   /** Skrót na pulpicie przy instalacji. */

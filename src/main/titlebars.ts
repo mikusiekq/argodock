@@ -5,6 +5,7 @@
  */
 import { BrowserWindow, screen, type WebContents } from 'electron'
 import { join } from 'node:path'
+import { language, t } from '../shared/i18n'
 import type { TitleBarOp, TitleBarState } from '../shared/types'
 import * as genie from './genie'
 import * as win32 from './win32'
@@ -58,7 +59,7 @@ function create(): Overlay {
   const window = new BrowserWindow({
     width: 300, height: 32, show: false, frame: false, transparent: true, backgroundColor: '#00000000', hasShadow: false,
     resizable: false, movable: false, minimizable: false, maximizable: false, skipTaskbar: true, focusable: false,
-    title: 'ArgoDock: pasek okna',
+    title: t('ArgoDock: pasek okna', 'ArgoDock: title bar'),
     webPreferences: { preload: join(__dirname, '../preload/index.cjs'), sandbox: true, backgroundThrottling: false }
   })
   window.setIgnoreMouseEvents(true)
@@ -101,7 +102,7 @@ function follow(o: Overlay): void {
     o.window.setBounds(screen.screenToDipRect(null, bar.rect))
   }
   const state: TitleBarState = {
-    title: bar.title, active: bar.active, maximized: bar.maximized, dark: theme,
+    title: bar.title, language: language(), active: bar.active, maximized: bar.maximized, dark: theme,
     canMinimize: bar.canMinimize, canMaximize: bar.canMaximize, canClose: bar.canClose
   }
   const json = JSON.stringify(state)

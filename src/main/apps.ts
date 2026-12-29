@@ -1,6 +1,7 @@
 import { app, nativeImage, shell } from 'electron'
 import { spawn } from 'node:child_process'
 import { basename, extname } from 'node:path'
+import { t } from '../shared/i18n'
 import { DOWNLOADS, FINDER, type DockApp, type IconImage, type RunningApp } from '../shared/types'
 import { config } from './config'
 import * as win32 from './win32'
@@ -38,7 +39,7 @@ function find(list: DockApp[], w: { exe: string; aumid: string }): DockApp | und
 }
 
 export function nameForAumid(aumid: string): string {
-  if (/SystemToast/i.test(aumid)) return 'System Windows'
+  if (/SystemToast/i.test(aumid)) return t('System Windows', 'Windows')
   return installed.find((a) => same(a.aumid, aumid))?.name ?? aumid.split(/[!\\]/)[0].split('_')[0].split('.').at(-1)!
 }
 

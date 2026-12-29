@@ -1,3 +1,4 @@
+import { t } from '../../shared/i18n'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DOCK_GAP, DOWNLOADS, FINDER, LAUNCHER, TRASH, type AppState, type DockApp } from '../../shared/types'
 import { Glass, material, useGlassRenderer } from '../glass/Glass'
@@ -36,12 +37,12 @@ function buildItems(state: AppState, order: string[] | null, launching: DockApp[
   const app = (a: DockApp, pinned: boolean): Item => ({ ...a, kind: 'app', pinned })
   return [
     app({ id: FINDER, name: 'Finder' }, false),
-    app({ id: LAUNCHER, name: 'Aplikacje' }, false),
+    app({ id: LAUNCHER, name: t('Aplikacje', 'Apps') }, false),
     ...pins.map((p) => app(p, true)),
     ...(extra.length ? [separator('sep-running'), ...extra.map((r) => app(r, false))] : []),
     ...(dockDownloads || dockTrash ? [separator('sep-end')] : []),
-    ...(dockDownloads ? [app({ id: DOWNLOADS, name: 'Pobrane' }, false)] : []),
-    ...(dockTrash ? [app({ id: TRASH, name: 'Kosz' }, false)] : [])
+    ...(dockDownloads ? [app({ id: DOWNLOADS, name: t('Pobrane', 'Downloads') }, false)] : []),
+    ...(dockTrash ? [app({ id: TRASH, name: t('Kosz', 'Trash') }, false)] : [])
   ]
 }
 
@@ -427,39 +428,39 @@ export function Dock({ state }: { state: AppState }) {
     if (id.startsWith('sep') || id === 'dock') {
       const set = (patch: Partial<AppState['settings']>) => (): void => argo.act({ type: 'settings', patch })
       return [
-        { label: 'Dodaj aplikację z listy…', icon: 'plus', run: () => setLauncher(true) },
-        { label: 'Dodaj plik programu…', icon: 'folder', run: () => argo.act({ type: 'pickApp' }) },
+        { label: t('Dodaj aplikację z listy…', 'Add App from List…'), icon: 'plus', run: () => setLauncher(true) },
+        { label: t('Dodaj plik programu…', 'Add Program File…'), icon: 'folder', run: () => argo.act({ type: 'pickApp' }) },
         '-',
-        { label: 'Powiększanie ikon', checked: settings.magnify, run: set({ magnify: !settings.magnify }) },
-        { label: 'Ukrywaj w aplikacjach', checked: settings.hideDock !== 'never', run: set({ hideDock: settings.hideDock === 'never' ? 'apps' : 'never' }) },
+        { label: t('Powiększanie ikon', 'Magnification'), checked: settings.magnify, run: set({ magnify: !settings.magnify }) },
+        { label: t('Ukrywaj w aplikacjach', 'Hide in Apps'), checked: settings.hideDock !== 'never', run: set({ hideDock: settings.hideDock === 'never' ? 'apps' : 'never' }) },
         '-',
-        { label: 'Ustawienia ArgoDock…', icon: 'sliders', run: () => argo.act({ type: 'openSettings' }) }
+        { label: t('Ustawienia ArgoDock…', 'ArgoDock Settings…'), icon: 'sliders', run: () => argo.act({ type: 'openSettings' }) }
       ]
     }
     if (id === TRASH) {
       return [
-        { label: 'Otwórz', icon: 'folder', run: () => argo.act({ type: 'open', id }) },
+        { label: t('Otwórz', 'Open'), icon: 'folder', run: () => argo.act({ type: 'open', id }) },
         '-',
-        { label: 'Opróżnij Kosz…', icon: 'trash', disabled: !state.trashFull, run: () => argo.act({ type: 'emptyTrash' }) }
+        { label: t('Opróżnij Kosz…', 'Empty Trash…'), icon: 'trash', disabled: !state.trashFull, run: () => argo.act({ type: 'emptyTrash' }) }
       ]
     }
-    if (id === LAUNCHER) return [{ label: 'Pokaż aplikacje', icon: 'search', run: () => setLauncher(true) }]
-    if (id === DOWNLOADS) return [{ label: 'Otwórz Pobrane', icon: 'folder', run: () => argo.act({ type: 'open', id }) }]
+    if (id === LAUNCHER) return [{ label: t('Pokaż aplikacje', 'Show Apps'), icon: 'search', run: () => setLauncher(true) }]
+    if (id === DOWNLOADS) return [{ label: t('Otwórz Pobrane', 'Open Downloads'), icon: 'folder', run: () => argo.act({ type: 'open', id }) }]
     const running = state.running.find((r) => r.id === id)
     const item = items.find((i) => i.id === id)
     const list: MenuEntry[] = (running?.windows ?? []).slice(0, 10).map((w) => ({
       label: w.title, icon: w.minimized ? 'minimize' : 'window', run: () => argo.act({ type: 'focusWindow', hwnd: w.hwnd })
     }))
     if (list.length) list.push('-')
-    list.push({ label: running ? 'Nowe okno' : 'Otwórz', icon: 'windowPlus', run: () => argo.act({ type: 'newWindow', id }) })
+    list.push({ label: running ? t('Nowe okno', 'New Window') : t('Otwórz', 'Open'), icon: 'windowPlus', run: () => argo.act({ type: 'newWindow', id }) })
     if (id !== FINDER && item) {
       list.push(
         item.pinned
-          ? { label: 'Usuń z Docka', icon: 'close', run: () => argo.act({ type: 'unpin', id }) }
-          : { label: 'Zachowaj w Docku', icon: 'plus', run: () => argo.act({ type: 'pin', app: item }) }
+          ? { label: t('Usuń z Docka', 'Remove from Dock'), icon: 'close', run: () => argo.act({ type: 'unpin', id }) }
+          : { label: t('Zachowaj w Docku', 'Keep in Dock'), icon: 'plus', run: () => argo.act({ type: 'pin', app: item }) }
       )
     }
-    if (running) list.push('-', { label: 'Zakończ', icon: 'power', run: () => argo.act({ type: 'quitApp', id }) })
+    if (running) list.push('-', { label: t('Zakończ', 'Quit'), icon: 'power', run: () => argo.act({ type: 'quitApp', id }) })
     return list
   }
 
@@ -488,7 +489,7 @@ export function Dock({ state }: { state: AppState }) {
           <button
             key={item.id}
             ref={attach}
-            aria-label={running ? `${item.name}, uruchomiona` : item.name}
+            aria-label={running ? t(`${item.name}, uruchomiona`, `${item.name}, running`) : item.name}
             className={`dock-item${dragging?.id === item.id ? ' dragging' : ''}`}
             style={{ width: max, height: max }}
             data-hit
@@ -507,7 +508,7 @@ export function Dock({ state }: { state: AppState }) {
         <Glass glass={material('label', state.dark)} ref={label} className="dock-label">{labelText}</Glass>
       )}
       {dragging?.out && (
-        <div ref={hint} className="remove-hint">Usuń</div>
+        <div ref={hint} className="remove-hint">{t('Usuń', 'Remove')}</div>
       )}
       {menu && (
         <GlassMenu

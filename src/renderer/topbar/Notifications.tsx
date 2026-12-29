@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { locale, t } from '../../shared/i18n'
 import type { NotificationItem } from '../../shared/types'
 import { Glass, material, useGlassRenderer } from '../glass/Glass'
 import { AppIcon } from '../ui/AppIcon'
 import { argo } from '../ui/hooks'
 import { Symbol } from '../ui/symbols'
 
-const relative = new Intl.RelativeTimeFormat('pl', { numeric: 'auto', style: 'short' })
-
 function age(time: number): string {
   const minutes = Math.round((Date.now() - time) / 60_000)
-  if (minutes < 1) return 'teraz'
+  if (minutes < 1) return t('teraz', 'now')
+  const relative = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto', style: 'short' })
   if (minutes < 60) return relative.format(-minutes, 'minute')
   if (minutes < 60 * 24) return relative.format(-Math.round(minutes / 60), 'hour')
   return relative.format(-Math.round(minutes / 1440), 'day')
@@ -36,7 +36,7 @@ export function Banners({ dark, paused, seconds, content }: { dark: boolean; pau
   return (
     <div className="banners">
       {items.map((item) => (
-        <Banner key={item.id} item={content ? item : { ...item, title: item.app, body: 'Nowe powiadomienie', image: undefined }} dark={dark} seconds={seconds} done={() => setItems((list) => list.filter((n) => n.id !== item.id))} />
+        <Banner key={item.id} item={content ? item : { ...item, title: item.app, body: t('Nowe powiadomienie', 'New notification'), image: undefined }} dark={dark} seconds={seconds} done={() => setItems((list) => list.filter((n) => n.id !== item.id))} />
       ))}
     </div>
   )
@@ -99,7 +99,7 @@ function Banner({ item, dark, seconds, done }: { item: NotificationItem; dark: b
       }}
     >
       <Content item={item} />
-      <button className="note-close" aria-label="Odrzuć powiadomienie" onClick={dismiss}><Symbol name="close" size={11} /></button>
+      <button className="note-close" aria-label={t('Odrzuć powiadomienie', 'Dismiss notification')} onClick={dismiss}><Symbol name="close" size={11} /></button>
     </Glass>
   )
 }
@@ -110,8 +110,8 @@ export function NotificationList({ close }: { close: () => void }) {
   return (
     <section className="note-list">
       <header>
-        <h2>{items.length ? 'Powiadomienia' : 'Brak nowych powiadomień'}</h2>
-        {items.length > 0 && <button className="note-clear" onClick={() => argo.act({ type: 'notificationsClear' })}>Wymaż</button>}
+        <h2>{items.length ? t('Powiadomienia', 'Notifications') : t('Brak nowych powiadomień', 'No new notifications')}</h2>
+        {items.length > 0 && <button className="note-clear" onClick={() => argo.act({ type: 'notificationsClear' })}>{t('Wymaż', 'Clear')}</button>}
       </header>
       <div className="note-scroll">
         {items.map((item) => (
@@ -119,7 +119,7 @@ export function NotificationList({ close }: { close: () => void }) {
             <button className="note-open" onClick={() => { close(); argo.act({ type: 'notificationOpen', id: item.id }) }}>
               <Content item={item} />
             </button>
-            <button className="note-close" aria-label="Odrzuć powiadomienie" onClick={() => argo.act({ type: 'notificationDismiss', id: item.id })}>
+            <button className="note-close" aria-label={t('Odrzuć powiadomienie', 'Dismiss notification')} onClick={() => argo.act({ type: 'notificationDismiss', id: item.id })}>
               <Symbol name="close" size={11} />
             </button>
           </div>

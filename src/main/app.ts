@@ -1,5 +1,6 @@
 import { app, dialog, ipcMain, nativeTheme, powerMonitor, screen, shell } from 'electron'
 import { execFile } from 'node:child_process'
+import { language, t } from '../shared/i18n'
 import {
   DOWNLOADS, FINDER, LAUNCHER, TRASH,
   type Action, type AppState, type DockApp, type Folder, type RunningApp, type SystemCommand, type TitleBarOp
@@ -8,6 +9,7 @@ import * as apps from './apps'
 import { config, defaultSettings, saveConfig } from './config'
 import * as desktop from './desktop'
 import * as genie from './genie'
+import { applyLanguage } from './language'
 import * as notes from './notifications'
 import { openSettings, sendToSettings } from './settingsWindow'
 import * as bars from './titlebars'
@@ -43,6 +45,7 @@ function state(): AppState {
     volume,
     battery,
     dark: nativeTheme.shouldUseDarkColors,
+    language: language(),
     firstRun: config.firstRun,
     suggested: suggestions(),
     version: app.getVersion(),
@@ -70,8 +73,8 @@ const OWN_ICON = 'argodock'
 
 function announceUpdate(version: string): void {
   const item = {
-    id: UPDATE_NOTE, appId: OWN_ICON, app: 'ArgoDock', title: `ArgoDock ${version} jest gotowy`,
-    body: 'Kliknij, aby zaktualizować. Dock zniknie na chwilę i sam wróci.', time: Date.now()
+    id: UPDATE_NOTE, appId: OWN_ICON, app: 'ArgoDock', title: t(`ArgoDock ${version} jest gotowy`, `ArgoDock ${version} is ready`),
+    body: t('Kliknij, aby zaktualizować. Dock zniknie na chwilę i sam wróci.', 'Click to update. The Dock will disappear for a moment and come back.'), time: Date.now()
   }
   notes.addOwn(item)
   panels.broadcast('notifications', notes.notifications())
@@ -193,6 +196,7 @@ function scheduleSync(delay = 250): void {
 }
 
 async function start(): Promise<void> {
+  applyLanguage(config.settings.language)
   nativeTheme.themeSource = config.settings.theme
   registerIpc()
   apps.scanInstalled()
@@ -235,7 +239,7 @@ process.on('uncaughtException', (error) => {
   win32.muteToasts(false)
   if (config.settings.hideTaskbar) restoreTaskbar()
   panels.releaseAll()
-  dialog.showErrorBox('ArgoDock przestał działać', String(error.stack ?? error))
+  dialog.showErrorBox(t('ArgoDock przestał działać', 'ArgoDock stopped working'), String(error.stack ?? error))
   app.exit(1)
 })
 
@@ -298,7 +302,7 @@ function pin(target: DockApp, index = config.pinned!.length): void {
 
 async function confirm(message: string, detail: string, button: string): Promise<boolean> {
   const { response } = await dialog.showMessageBox({
-    type: 'question', message, detail, buttons: [button, 'Anuluj'], defaultId: 0, cancelId: 1, noLink: true
+    type: 'question', message, detail, buttons: [button, t('Anuluj', 'Cancel')], defaultId: 0, cancelId: 1, noLink: true
   })
   return response === 0
 }
@@ -320,15 +324,15 @@ const system: Record<SystemCommand, () => void | Promise<void>> = {
   lock: win32.lockScreen,
   sleep: run('rundll32.exe', 'powrprof.dll,SetSuspendState', '0,1,0'),
   restart: async () => {
-    if (await confirm('Uruchomić komputer ponownie?', 'Niezapisane zmiany w otwartych aplikacjach mogą przepaść.', 'Uruchom ponownie'))
+    if (await confirm(t('Uruchomić komputer ponownie?', 'Restart your computer?'), t('Niezapisane zmiany w otwartych aplikacjach mogą przepaść.', 'You may lose unsaved changes in open apps.'), t('Uruchom ponownie', 'Restart')))
       run('shutdown.exe', '/r', '/t', '0')()
   },
   shutdown: async () => {
-    if (await confirm('Wyłączyć komputer?', 'Niezapisane zmiany w otwartych aplikacjach mogą przepaść.', 'Wyłącz'))
+    if (await confirm(t('Wyłączyć komputer?', 'Shut down your computer?'), t('Niezapisane zmiany w otwartych aplikacjach mogą przepaść.', 'You may lose unsaved changes in open apps.'), t('Wyłącz', 'Shut Down')))
       run('shutdown.exe', '/s', '/t', '0')()
   },
   logout: async () => {
-    if (await confirm('Wylogować się?', 'Otwarte aplikacje zostaną zamknięte.', 'Wyloguj'))
+    if (await confirm(t('Wylogować się?', 'Log out?'), t('Otwarte aplikacje zostaną zamknięte.', 'Open apps will be closed.'), t('Wyloguj', 'Log Out')))
       run('shutdown.exe', '/l')()
   },
   quit: () => app.quit()
@@ -341,6 +345,7 @@ function sendDesktop(): void {
 function patchSettings(patch: Partial<AppState['settings']>): void {
   Object.assign(config.settings, patch)
   saveConfig()
+  if ('language' in patch) applyLanguage(config.settings.language)
   if ('theme' in patch) nativeTheme.themeSource = config.settings.theme
   if ('openAtLogin' in patch) app.setLoginItemSettings({ openAtLogin: !!patch.openAtLogin })
   if ('liveGlass' in patch) panels.applyGlassMode()
@@ -404,12 +409,12 @@ async function act(action: Action, sender: Electron.WebContents): Promise<void> 
       break
     case 'toggleDark': toggleDark(); break
     case 'emptyTrash':
-      if (await confirm('Opróżnić Kosz?', 'Tych elementów nie będzie można odzyskać.', 'Opróżnij Kosz')) {
+      if (await confirm(t('Opróżnić Kosz?', 'Empty the Trash?'), t('Tych elementów nie będzie można odzyskać.', "You won't be able to get these items back."), t('Opróżnij Kosz', 'Empty Trash'))) {
         win32.emptyRecycleBin(slowPoll)
       }
       break
     case 'trashFiles':
-      for (const p of action.paths) await shell.trashItem(p).catch((e: Error) => dialog.showErrorBox('Nie udało się przenieść do Kosza', `${p}\n${e.message}`))
+      for (const p of action.paths) await shell.trashItem(p).catch((e: Error) => dialog.showErrorBox(t('Nie udało się przenieść do Kosza', "Couldn't move to the Trash"), `${p}\n${e.message}`))
       slowPoll()
       break
     case 'addPaths':
@@ -417,10 +422,10 @@ async function act(action: Action, sender: Electron.WebContents): Promise<void> 
       break
     case 'pickApp': {
       const { filePaths } = await dialog.showOpenDialog({
-        title: 'Wybierz aplikację do Docka',
+        title: t('Wybierz aplikację do Docka', 'Choose an app for the Dock'),
         defaultPath: 'C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs',
-        buttonLabel: 'Dodaj do Docka',
-        filters: [{ name: 'Aplikacje', extensions: ['exe', 'lnk'] }],
+        buttonLabel: t('Dodaj do Docka', 'Add to Dock'),
+        filters: [{ name: t('Aplikacje', 'Apps'), extensions: ['exe', 'lnk'] }],
         properties: ['openFile', 'multiSelections', 'dontAddToRecent', 'noResolveAliases']
       })
       for (const p of filePaths) pin(apps.appFromPath(p))
@@ -429,7 +434,7 @@ async function act(action: Action, sender: Electron.WebContents): Promise<void> 
     case 'launcher': panels.summon('dock', sender); break
     case 'openSettings': openSettings(sender); break
     case 'settingsReset':
-      if (await confirm('Przywrócić ustawienia domyślne?', 'Aplikacje w Docku i układ ikon na biurku zostaną bez zmian.', 'Przywróć')) patchSettings(defaultSettings())
+      if (await confirm(t('Przywrócić ustawienia domyślne?', 'Restore default settings?'), t('Aplikacje w Docku i układ ikon na biurku zostaną bez zmian.', 'Your Dock apps and desktop layout will stay the same.'), t('Przywróć', 'Restore'))) patchSettings(defaultSettings())
       break
     case 'desktopOpen':
     case 'desktopReveal':

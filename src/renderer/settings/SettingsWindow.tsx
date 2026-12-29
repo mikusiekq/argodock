@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { t } from '../../shared/i18n'
 import type { AppState, Settings, UpdateState } from '../../shared/types'
 import { argo } from '../ui/hooks'
 import { Slider } from '../ui/Slider'
@@ -8,31 +9,31 @@ import { Silk } from './Silk'
 
 type Toggle = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]
 
-const tabs = [
-  { id: 'general', label: 'Ogólne', icon: 'gear' },
-  { id: 'look', label: 'Wygląd', icon: 'contrast' },
+type Tab = 'general' | 'look' | 'dock' | 'bar' | 'windows' | 'notifications' | 'desktop'
+const allTabs = (): { id: Tab; label: string; icon: SymbolName }[] => [
+  { id: 'general', label: t('Ogólne', 'General'), icon: 'gear' },
+  { id: 'look', label: t('Wygląd', 'Appearance'), icon: 'contrast' },
   { id: 'dock', label: 'Dock', icon: 'grid' },
-  { id: 'bar', label: 'Pasek menu', icon: 'sliders' },
-  { id: 'windows', label: 'Okna', icon: 'window' },
-  { id: 'notifications', label: 'Powiadomienia', icon: 'bell' },
-  { id: 'desktop', label: 'Biurko', icon: 'desktop' }
-] as const satisfies { id: string; label: string; icon: SymbolName }[]
-type Tab = (typeof tabs)[number]['id']
+  { id: 'bar', label: t('Pasek menu', 'Menu Bar'), icon: 'sliders' },
+  { id: 'windows', label: t('Okna', 'Windows'), icon: 'window' },
+  { id: 'notifications', label: t('Powiadomienia', 'Notifications'), icon: 'bell' },
+  { id: 'desktop', label: t('Biurko', 'Desktop'), icon: 'desktop' }
+]
 
-const updateTexts: Record<UpdateState['status'], string> = {
+const updateTexts = (): Record<UpdateState['status'], string> => ({
   idle: '',
-  checking: 'Sprawdzanie…',
-  current: 'Masz najnowszą wersję',
-  downloading: 'Pobieranie nowej wersji…',
-  ready: 'Nowa wersja jest gotowa',
-  installing: 'Instalowanie…',
-  error: 'Nie udało się pobrać aktualizacji. Sprawdź połączenie i spróbuj ponownie.'
-}
+  checking: t('Sprawdzanie…', 'Checking…'),
+  current: t('Masz najnowszą wersję', 'You have the latest version'),
+  downloading: t('Pobieranie nowej wersji…', 'Downloading the new version…'),
+  ready: t('Nowa wersja jest gotowa', 'A new version is ready'),
+  installing: t('Instalowanie…', 'Installing…'),
+  error: t('Nie udało się pobrać aktualizacji. Sprawdź połączenie i spróbuj ponownie.', "Couldn't download the update. Check your connection and try again.")
+})
 
-const accents = [
-  ['#0a7aff', 'Niebieski'], ['#8e5cf7', 'Fioletowy'], ['#f2468f', 'Różowy'], ['#e5383b', 'Czerwony'],
-  ['#e8730c', 'Pomarańczowy'], ['#b98900', 'Żółty'], ['#2a9d4a', 'Zielony'], ['#73777f', 'Grafitowy']
-] as const
+const accents = (): [string, string][] => [
+  ['#0a7aff', t('Niebieski', 'Blue')], ['#8e5cf7', t('Fioletowy', 'Purple')], ['#f2468f', t('Różowy', 'Pink')], ['#e5383b', t('Czerwony', 'Red')],
+  ['#e8730c', t('Pomarańczowy', 'Orange')], ['#b98900', t('Żółty', 'Yellow')], ['#2a9d4a', t('Zielony', 'Green')], ['#73777f', t('Grafitowy', 'Graphite')]
+]
 
 const patch = (p: Partial<Settings>): void => argo.act({ type: 'settings', patch: p })
 
@@ -83,11 +84,11 @@ export function SettingsWindow({ state }: { state: AppState }) {
     look: (
       <>
         <section className="card">
-          {choice('theme', 'Motyw', [['system', 'Jak Windows'], ['light', 'Jasny'], ['dark', 'Ciemny']], 'Dotyczy paska menu, Docka i ich paneli')}
+          {choice('theme', t('Motyw', 'Theme'), [['system', t('Jak Windows', 'Match Windows')], ['light', t('Jasny', 'Light')], ['dark', t('Ciemny', 'Dark')]], t('Dotyczy paska menu, Docka i ich paneli', 'Applies to the menu bar, the Dock and their panels'))}
           <div className="row">
-            <span>Kolor akcentu</span>
-            <div className="swatches" role="radiogroup" aria-label="Kolor akcentu">
-              {accents.map(([color, name]) => (
+            <span>{t('Kolor akcentu', 'Accent color')}</span>
+            <div className="swatches" role="radiogroup" aria-label={t('Kolor akcentu', 'Accent color')}>
+              {accents().map(([color, name]) => (
                 <button key={color} role="radio" aria-checked={settings.accent === color} aria-label={name} title={name} style={{ background: color }} onClick={() => patch({ accent: color })} />
               ))}
             </div>
@@ -95,11 +96,11 @@ export function SettingsWindow({ state }: { state: AppState }) {
         </section>
         <section className="card">
           <div className="row">
-            <span>Krycie szkła<small>W lewo bardziej przejrzyste, w prawo czytelniejsze</small></span>
-            <Slider label="Krycie szkła" min={0} max={1} value={settings.glassDensity} onChange={(v) => patch({ glassDensity: v })} />
+            <span>{t('Krycie szkła', 'Glass opacity')}<small>{t('W lewo bardziej przejrzyste, w prawo czytelniejsze', 'Clearer to the left, easier to read to the right')}</small></span>
+            <Slider label={t('Krycie szkła', 'Glass opacity')} min={0} max={1} value={settings.glassDensity} onChange={(v) => patch({ glassDensity: v })} />
           </div>
-          {toggle('barBackground', 'Szklane tło paska menu')}
-          {toggle('liveGlass', 'Szkło na żywo', 'Szkło załamuje okna pod spodem, a nie tylko tapetę. Pasek i Dock znikną wtedy ze zrzutów ekranu.')}
+          {toggle('barBackground', t('Szklane tło paska menu', 'Glass background for the menu bar'))}
+          {toggle('liveGlass', t('Szkło na żywo', 'Live glass'), t('Szkło załamuje okna pod spodem, a nie tylko tapetę. Pasek i Dock znikną wtedy ze zrzutów ekranu.', 'The glass bends the windows behind it, not only the wallpaper. The menu bar and the Dock will not show up in screenshots.'))}
         </section>
       </>
     ),
@@ -107,34 +108,37 @@ export function SettingsWindow({ state }: { state: AppState }) {
       <>
         {welcome && (
           <section className="card welcome">
-            <b>Dock zajął miejsce paska zadań</b>
-            <p>Pasek Windows wróci, gdy zamkniesz ArgoDock albo wyłączysz jego ukrywanie poniżej. Do tego okna wrócisz z menu z jabłkiem.</p>
+            <b>{t('Dock zajął miejsce paska zadań', 'The Dock took over from the taskbar')}</b>
+            <p>{t('Pasek Windows wróci, gdy zamkniesz ArgoDock albo wyłączysz jego ukrywanie poniżej. Do tego okna wrócisz z menu z jabłkiem.', 'The Windows taskbar comes back when you quit ArgoDock or stop hiding it below. You can reopen this window from the apple menu.')}</p>
           </section>
         )}
         <section className="card">
-          {toggle('hideTaskbar', 'Ukryj pasek zadań Windows')}
-          {toggle('winKey', 'Klawisz Windows otwiera aplikacje', 'Zamiast menu Start. Skróty takie jak Win+E działają bez zmian.')}
-          {toggle('openAtLogin', 'Otwieraj przy logowaniu')}
+          {toggle('hideTaskbar', t('Ukryj pasek zadań Windows', 'Hide the Windows taskbar'))}
+          {toggle('winKey', t('Klawisz Windows otwiera aplikacje', 'Windows key opens apps'), t('Zamiast menu Start. Skróty takie jak Win+E działają bez zmian.', 'Instead of the Start menu. Shortcuts like Win+E keep working.'))}
+          {toggle('openAtLogin', t('Otwieraj przy logowaniu', 'Open at login'))}
         </section>
         <section className="card">
-          {toggle('allDisplays', 'Pokazuj na wszystkich monitorach')}
-          {toggle('reserveSpace', 'Nie zasłaniaj okien', 'Zmaksymalizowane okna nie wchodzą pod pasek menu ani pod stale widoczny Dock')}
+          {choice('language', t('Język', 'Language'), [['system', t('Jak Windows', 'Match Windows')], ['pl', 'Polski'], ['en', 'English']])}
         </section>
         <section className="card">
-          {toggle('autoUpdate', 'Aktualizuj automatycznie', 'Nowa wersja instaluje się przy starcie. Gdy ArgoDock już działa, dostaniesz powiadomienie.')}
+          {toggle('allDisplays', t('Pokazuj na wszystkich monitorach', 'Show on all displays'))}
+          {toggle('reserveSpace', t('Nie zasłaniaj okien', 'Keep windows clear'), t('Zmaksymalizowane okna nie wchodzą pod pasek menu ani pod stale widoczny Dock', 'Maximized windows stay out from under the menu bar and an always visible Dock'))}
+        </section>
+        <section className="card">
+          {toggle('autoUpdate', t('Aktualizuj automatycznie', 'Update automatically'), t('Nowa wersja instaluje się przy starcie. Gdy ArgoDock już działa, dostaniesz powiadomienie.', 'New versions install at startup. If ArgoDock is already running, you get a notification.'))}
           <div className="row">
-            <span>Wersja {state.version}<small role="status">{updateTexts[update.status]}</small></span>
+            <span>{t('Wersja', 'Version')} {state.version}<small role="status">{updateTexts()[update.status]}</small></span>
             {update.status === 'ready' ? (
-              <button className="glass-button" onClick={() => argo.act({ type: 'updateInstall' })}>Zainstaluj {update.version}</button>
+              <button className="glass-button" onClick={() => argo.act({ type: 'updateInstall' })}>{t('Zainstaluj', 'Install')} {update.version}</button>
             ) : (
-              <button className="glass-button" disabled={updating} onClick={() => argo.act({ type: 'updateCheck' })}>Sprawdź aktualizacje</button>
+              <button className="glass-button" disabled={updating} onClick={() => argo.act({ type: 'updateCheck' })}>{t('Sprawdź aktualizacje', 'Check for updates')}</button>
             )}
           </div>
         </section>
         <section className="card">
           <div className="row">
-            <span>Ustawienia domyślne<small>Aplikacje w Docku i układ biurka zostaną bez zmian</small></span>
-            <button className="glass-button" onClick={() => argo.act({ type: 'settingsReset' })}>Przywróć…</button>
+            <span>{t('Ustawienia domyślne', 'Default settings')}<small>{t('Aplikacje w Docku i układ biurka zostaną bez zmian', 'Your Dock apps and desktop layout will stay the same')}</small></span>
+            <button className="glass-button" onClick={() => argo.act({ type: 'settingsReset' })}>{t('Przywróć…', 'Restore…')}</button>
           </div>
         </section>
       </>
@@ -143,35 +147,35 @@ export function SettingsWindow({ state }: { state: AppState }) {
       <>
         <section className="card">
           <div className="row">
-            <span>Rozmiar</span>
-            <Slider label="Rozmiar Docka" min={36} max={84} value={settings.iconSize} onChange={(v) => patch({ iconSize: Math.round(v), magnifiedSize: Math.max(settings.magnifiedSize, Math.round(v) + 8) })} />
+            <span>{t('Rozmiar', 'Size')}</span>
+            <Slider label={t('Rozmiar Docka', 'Dock size')} min={36} max={84} value={settings.iconSize} onChange={(v) => patch({ iconSize: Math.round(v), magnifiedSize: Math.max(settings.magnifiedSize, Math.round(v) + 8) })} />
           </div>
-          {toggle('magnify', 'Powiększaj ikony pod kursorem')}
+          {toggle('magnify', t('Powiększaj ikony pod kursorem', 'Magnify icons under the cursor'))}
           {settings.magnify && (
             <div className="row">
-              <span>Powiększenie</span>
-              <Slider label="Powiększenie" min={settings.iconSize + 8} max={128} value={settings.magnifiedSize} onChange={(v) => patch({ magnifiedSize: Math.round(v) })} />
+              <span>{t('Powiększenie', 'Magnification')}</span>
+              <Slider label={t('Powiększenie', 'Magnification')} min={settings.iconSize + 8} max={128} value={settings.magnifiedSize} onChange={(v) => patch({ magnifiedSize: Math.round(v) })} />
             </div>
           )}
         </section>
         <section className="card">
-          {choice('hideDock', 'Ukrywaj Dock', [['never', 'Nigdy'], ['apps', 'W aplikacjach'], ['always', 'Zawsze']], 'Wraca, gdy zjedziesz kursorem do dolnej krawędzi')}
-          {toggle('clickMinimizes', 'Klikanie ikony chowa aktywną aplikację', 'Wyłączone: kliknięcie tylko wyciąga okna na wierzch')}
+          {choice('hideDock', t('Ukrywaj Dock', 'Hide the Dock'), [['never', t('Nigdy', 'Never')], ['apps', t('W aplikacjach', 'In apps')], ['always', t('Zawsze', 'Always')]], t('Wraca, gdy zjedziesz kursorem do dolnej krawędzi', 'Comes back when you move the cursor to the bottom edge'))}
+          {toggle('clickMinimizes', t('Klikanie ikony chowa aktywną aplikację', 'Clicking an icon hides the active app'), t('Wyłączone: kliknięcie tylko wyciąga okna na wierzch', 'Off: a click only brings windows to the front'))}
         </section>
         <section className="card">
-          {toggle('dockRunning', 'Pokazuj otwarte aplikacje spoza Docka')}
-          {toggle('dockDownloads', 'Pokazuj Pobrane')}
-          {toggle('dockTrash', 'Pokazuj Kosz')}
+          {toggle('dockRunning', t('Pokazuj otwarte aplikacje spoza Docka', 'Show open apps that are not in the Dock'))}
+          {toggle('dockDownloads', t('Pokazuj Pobrane', 'Show Downloads'))}
+          {toggle('dockTrash', t('Pokazuj Kosz', 'Show Trash'))}
         </section>
         <section className="card">
-          {toggle('dockDots', 'Kropki pod otwartymi aplikacjami')}
-          {toggle('dockLabels', 'Nazwy nad ikonami')}
-          {toggle('dockBounce', 'Ikony skaczą przy uruchamianiu')}
+          {toggle('dockDots', t('Kropki pod otwartymi aplikacjami', 'Dots under open apps'))}
+          {toggle('dockLabels', t('Nazwy nad ikonami', 'Names above icons'))}
+          {toggle('dockBounce', t('Ikony skaczą przy uruchamianiu', 'Icons bounce when apps open'))}
         </section>
         <section className="card">
           <div className="row">
-            <span>Dodaj program do Docka<small>Ikonę możesz też przeciągnąć z panelu aplikacji</small></span>
-            <button className="glass-button" onClick={() => argo.act({ type: 'pickApp' })}>Wybierz plik…</button>
+            <span>{t('Dodaj program do Docka', 'Add a program to the Dock')}<small>{t('Ikonę możesz też przeciągnąć z panelu aplikacji', 'You can also drag an icon from the apps panel')}</small></span>
+            <button className="glass-button" onClick={() => argo.act({ type: 'pickApp' })}>{t('Wybierz plik…', 'Choose file…')}</button>
           </div>
         </section>
       </>
@@ -179,51 +183,51 @@ export function SettingsWindow({ state }: { state: AppState }) {
     bar: (
       <>
         <section className="card">
-          {toggle('clockDate', 'Data przy zegarze')}
-          {toggle('clockSeconds', 'Sekundy na zegarze')}
+          {toggle('clockDate', t('Data przy zegarze', 'Date next to the clock'))}
+          {toggle('clockSeconds', t('Sekundy na zegarze', 'Seconds on the clock'))}
         </section>
         <section className="card">
-          {toggle('volumeHud', 'Zmiana głośności jak w macOS', 'Klawisze głośności pokazują szklany suwak zamiast dymka Windows. Z Shift i Alt krok jest mniejszy.')}
+          {toggle('volumeHud', t('Zmiana głośności jak w macOS', 'macOS style volume control'), t('Klawisze głośności pokazują szklany suwak zamiast dymka Windows. Z Shift i Alt krok jest mniejszy.', 'Volume keys show a glass slider instead of the Windows flyout. Hold Shift and Alt for smaller steps.'))}
         </section>
         <section className="card">
-          {toggle('barMenus', 'Menu aplikacji', 'Plik, Edycja, Widok i pozostałe. Wyłączone: zostaje jabłko i nazwa aplikacji.')}
-          {toggle('barNetwork', 'Ikona sieci')}
-          {toggle('barSound', 'Ikona dźwięku')}
-          {toggle('barSearch', 'Ikona wyszukiwania')}
+          {toggle('barMenus', t('Menu aplikacji', 'App menus'), t('Plik, Edycja, Widok i pozostałe. Wyłączone: zostaje jabłko i nazwa aplikacji.', 'File, Edit, View and the rest. Off: only the apple and the app name stay.'))}
+          {toggle('barNetwork', t('Ikona sieci', 'Network icon'))}
+          {toggle('barSound', t('Ikona dźwięku', 'Sound icon'))}
+          {toggle('barSearch', t('Ikona wyszukiwania', 'Search icon'))}
         </section>
       </>
     ),
     windows: (
       <section className="card">
-        {toggle('titleBars', 'Paski okien z trzema przyciskami', 'Działa w oknach ze zwykłym paskiem Windows')}
-        {toggle('windowAnimations', 'Okna wpadają do Docka przy minimalizowaniu')}
-        {settings.windowAnimations && choice('animationSpeed', 'Szybkość animacji', [['slow', 'Wolna'], ['normal', 'Normalna'], ['fast', 'Szybka']])}
+        {toggle('titleBars', t('Paski okien z trzema przyciskami', 'Title bars with three buttons'), t('Działa w oknach ze zwykłym paskiem Windows', 'Works in windows with a standard Windows title bar'))}
+        {toggle('windowAnimations', t('Okna wpadają do Docka przy minimalizowaniu', 'Windows fly into the Dock when minimized'))}
+        {settings.windowAnimations && choice('animationSpeed', t('Szybkość animacji', 'Animation speed'), [['slow', t('Wolna', 'Slow')], ['normal', t('Normalna', 'Normal')], ['fast', t('Szybka', 'Fast')]])}
       </section>
     ),
     notifications: (
       <section className="card">
-        {toggle('notifications', 'Powiadomienia jak w macOS', 'Baner w rogu zamiast dymka Windows, a lista pod zegarem')}
-        {settings.notifications && toggle('doNotDisturb', 'Nie przeszkadzać', 'Bez banerów, powiadomienia trafiają tylko na listę')}
-        {settings.notifications && !settings.doNotDisturb && choice('bannerTime', 'Baner znika po', [[3, '3 s'], [5, '5 s'], [10, '10 s'], [20, '20 s']])}
-        {settings.notifications && !settings.doNotDisturb && toggle('bannerContent', 'Pokazuj treść w banerach', 'Wyłączone: widać tylko nazwę aplikacji')}
+        {toggle('notifications', t('Powiadomienia jak w macOS', 'macOS style notifications'), t('Baner w rogu zamiast dymka Windows, a lista pod zegarem', 'A banner in the corner instead of the Windows popup, with a list under the clock'))}
+        {settings.notifications && toggle('doNotDisturb', t('Nie przeszkadzać', 'Do Not Disturb'), t('Bez banerów, powiadomienia trafiają tylko na listę', 'No banners, notifications only go to the list'))}
+        {settings.notifications && !settings.doNotDisturb && choice('bannerTime', t('Baner znika po', 'Banner disappears after'), [[3, '3 s'], [5, '5 s'], [10, '10 s'], [20, '20 s']])}
+        {settings.notifications && !settings.doNotDisturb && toggle('bannerContent', t('Pokazuj treść w banerach', 'Show content in banners'), t('Wyłączone: widać tylko nazwę aplikacji', 'Off: only the app name is visible'))}
       </section>
     ),
     desktop: (
       <>
         <section className="card">
-          {toggle('desktopIcons', 'Ikony na biurku jak w macOS')}
-          {settings.desktopIcons && toggle('desktopApps', 'Pokazuj aplikacje', 'Wyłączone: na biurku zostają pliki i foldery, a aplikacje są w Docku')}
+          {toggle('desktopIcons', t('Ikony na biurku jak w macOS', 'macOS style desktop icons'))}
+          {settings.desktopIcons && toggle('desktopApps', t('Pokazuj aplikacje', 'Show apps'), t('Wyłączone: na biurku zostają pliki i foldery, a aplikacje są w Docku', 'Off: files and folders stay on the desktop, apps are in the Dock'))}
         </section>
         {settings.desktopIcons && (
           <section className="card">
             <div className="row">
-              <span>Rozmiar ikon</span>
-              <Slider label="Rozmiar ikon na biurku" min={49} max={112} value={settings.desktopIconSize} onChange={(v) => patch({ desktopIconSize: Math.round(v) })} />
+              <span>{t('Rozmiar ikon', 'Icon size')}</span>
+              <Slider label={t('Rozmiar ikon na biurku', 'Desktop icon size')} min={49} max={112} value={settings.desktopIconSize} onChange={(v) => patch({ desktopIconSize: Math.round(v) })} />
             </div>
-            {choice('desktopSide', 'Układaj ikony od', [['left', 'Lewej'], ['right', 'Prawej']])}
+            {choice('desktopSide', t('Układaj ikony od', 'Arrange icons from'), [['left', t('Lewej', 'The left')], ['right', t('Prawej', 'The right')]])}
             <div className="row">
-              <span>Ułóż ikony od nowa</span>
-              <button className="glass-button" onClick={() => argo.act({ type: 'desktopArrange' })}>Uporządkuj</button>
+              <span>{t('Ułóż ikony od nowa', 'Arrange icons again')}</span>
+              <button className="glass-button" onClick={() => argo.act({ type: 'desktopArrange' })}>{t('Uporządkuj', 'Clean up')}</button>
             </div>
           </section>
         )}
@@ -231,7 +235,8 @@ export function SettingsWindow({ state }: { state: AppState }) {
     )
   }
 
-  const index = tabs.findIndex((t) => t.id === tab)
+  const tabs = allTabs()
+  const index = tabs.findIndex(({ id }) => id === tab)
   return (
     <div className={`window${closing ? ' closing' : ''}`}>
       <Silk />
@@ -239,21 +244,21 @@ export function SettingsWindow({ state }: { state: AppState }) {
         <h1 className="wordmark"><Logo />argodock</h1>
         <nav style={{ '--index': index } as CSSProperties}>
           <i className="marker" />
-          {tabs.map((t) => (
-            <button key={t.id} aria-current={t.id === tab ? 'page' : undefined} onClick={() => setTab(t.id)}>
-              <Symbol name={t.icon} size={18} />{t.label}
+          {tabs.map(({ id, label, icon }) => (
+            <button key={id} aria-current={id === tab ? 'page' : undefined} onClick={() => setTab(id)}>
+              <Symbol name={icon} size={18} />{label}
             </button>
           ))}
         </nav>
         <button className="quit" onClick={() => argo.act({ type: 'system', command: 'quit' })}>
-          <Symbol name="power" size={18} />Zakończ ArgoDock
+          <Symbol name="power" size={18} />{t('Zakończ ArgoDock', 'Quit ArgoDock')}
         </button>
       </aside>
       <main>
         <header><h2>{tabs[index].label}</h2></header>
         <div className="page" key={tab}>{pages[tab]}</div>
       </main>
-      <button className="close" aria-label="Zamknij ustawienia" onClick={close}><Symbol name="close" size={17} /></button>
+      <button className="close" aria-label={t('Zamknij ustawienia', 'Close settings')} onClick={close}><Symbol name="close" size={17} /></button>
     </div>
   )
 }
