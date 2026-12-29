@@ -79,6 +79,7 @@ Icons grow under the cursor and the ones next to them move along. Drag to reorde
         <li><b>Multiple displays</b></li>
         <li><b>Windows key</b> opens the app launcher instead of the Start menu, while shortcuts like Win+E keep working</li>
         <li><b>Automatic updates</b> from GitHub Releases, installed at startup or announced with a notification</li>
+        <li><b>English and Polish</b>, matched to your Windows or picked by hand</li>
         <li><b>Its own installer</b> that also updates and uninstalls</li>
       </ul>
     </td>
@@ -125,7 +126,7 @@ flowchart LR
 | [`src/main`](src/main) | Windows API calls, app and window tracking, the installer |
 | [`src/preload`](src/preload) | The bridge between the main process and the windows |
 | [`src/renderer`](src/renderer) | Everything you see, including the WebGL glass |
-| [`src/shared`](src/shared) | Types used on both sides |
+| [`src/shared`](src/shared) | Types and translations used on both sides |
 
 ## FAQ
 
@@ -150,7 +151,7 @@ No. Only the ones that use the standard Windows title bar. Apps that draw their 
 <details>
 <summary><b>What language is the interface in?</b></summary>
 <br>
-Polish. There is no English version yet.
+English and Polish. ArgoDock follows the language of your Windows, and you can change it under <b>General</b> in the settings.
 </details>
 
 ## Contributing
